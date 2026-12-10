@@ -37,7 +37,7 @@ export const products: Product[] = [
     metaDescription: 'Factory-direct PVC sofa leather for sofa factories and distributors. Compare colors, grains and backing options, then request swatches or a bulk FOB quote.',
     quoteChecks: ['Sofa or recliner application', 'Target thickness and weight', 'Front, back and side photos or physical sample', 'Color, grain and backing', 'Quantity per color'],
     faqs: [
-      { question: 'What thickness is available for PVC sofa leather?', answer: 'Fanmei can discuss PVC sofa leather from 0.6 to 2.0 mm. The suitable construction depends on the sofa application, backing, hand feel and target weight.' },
+      { question: 'What thickness is available for PVC sofa leather?', answer: 'Catalog thickness varies by model, and selected constructions reach 2.0 mm. The suitable construction depends on the sofa application, backing, hand feel and target weight.' },
       { question: 'Can Fanmei develop sofa leather from my sample?', answer: 'Yes. A physical sample can be evaluated for surface, embossing, thickness, weight, backing, color and construction before sample development and quotation.' },
     ],
   },

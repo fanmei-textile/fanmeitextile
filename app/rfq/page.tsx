@@ -1,25 +1,26 @@
 import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/breadcrumbs'
-import { RfqForm } from '@/components/rfq-form'
+import { analyticsPath } from '@/lib/analytics'
+import { RfqForm, type InquiryKind } from '@/components/rfq-form'
 
 export const metadata: Metadata = {
   title: 'Request a PVC Leather Quote',
   description:
-    'Prepare an RFQ for PVC sofa leather or upholstery leather. Include thickness, quantity, application, color, texture and backing requirements.',
+    'Submit an RFQ for PVC sofa leather or upholstery leather. Include thickness, quantity, application, color, texture and backing requirements.',
   alternates: { canonical: '/rfq' },
 }
 
-type RfqPageProps = { searchParams: Promise<{ product?: string }> }
+type RfqPageProps = { searchParams: Promise<{ product?: string; source?: string; kind?: InquiryKind }> }
 
 export default async function RfqPage({ searchParams }: RfqPageProps) {
-  const { product = '' } = await searchParams
+  const { product = '', source = '/rfq', kind = 'quote' } = await searchParams
   return (
     <main id="main-content">
       <section className="contact-hero rfq-hero">
         <div className="container">
           <p className="eyebrow light">Request for quotation</p>
-          <h1>Prepare a Clear PVC Leather RFQ</h1>
-          <p>Your details will open in WhatsApp or your email app so you can review them before sending.</p>
+          <h1>Request a Factory Quote for PVC Leather</h1>
+          <p>Submit your requirements for a quote, swatches or sample matching.</p>
         </div>
       </section>
       <div className="container"><Breadcrumbs items={[{ label: 'Request a Quote' }]} /></div>
@@ -34,7 +35,7 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
             <li><span>04</span><div><strong>Reference</strong><p>Mention whether you can provide a color or material sample.</p></div></li>
           </ol>
         </aside>
-        <RfqForm defaultProduct={product} />
+        <RfqForm defaultProduct={typeof product === 'string' ? product : ''} source={analyticsPath(source)} defaultKind={['quote','swatches','sample','catalog'].includes(kind) ? kind : 'quote'} />
       </section>
     </main>
   )

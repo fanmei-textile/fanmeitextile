@@ -1,0 +1,66 @@
+'use client'
+import Link from 'next/link'
+import { useSyncExternalStore, useEffect } from 'react'
+import { analyticsPath, consentKey, measurementId, track } from '@/lib/analytics'
+
+function readConsent() {
+  if (!/^G-[A-Z0-9]+$/.test(measurementId) || location.hostname !== 'www.fanmeitextile.com') return 'unavailable'
+  try { return localStorage.getItem(consentKey) || '' } catch { return 'unavailable' }
+}
+function subscribe(callback: () => void) {
+  window.addEventListener('fanmei-consent', callback)
+  window.addEventListener('storage', callback)
+  return () => { window.removeEventListener('fanmei-consent', callback); window.removeEventListener('storage', callback) }
+}
+export function AnalyticsConsent() {
+  const consent = useSyncExternalStore(subscribe, readConsent, () => 'unavailable')
+  useEffect(() => {
+    if (consent !== 'yes') return
+    const ga = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
+    if (!ga.gtag) {
+      ga.dataLayer = []
+      ga.gtag = (...args: unknown[]) => { ga.dataLayer?.push(args) }
+      ga.gtag('js', new Date())
+      ga.gtag('config', measurementId, {
+        send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+        page_location: 'https://www.fanmeitextile.com' + analyticsPath(location.pathname), page_referrer: '',
+      })
+      const script = document.createElement('script')
+      script.async = true
+      script.referrerPolicy = 'no-referrer'
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId
+      document.head.append(script)
+    }
+    function handleClick(event: MouseEvent) {
+      const anchor = (event.target as Element)?.closest?.('a')
+      const href = anchor?.getAttribute('href') || ''
+      if (href.startsWith('https://wa.me/')) track('whatsapp_click')
+      if (href.startsWith('mailto:')) track('email_click')
+      if (href === '/catalog/fanmei-pvc-sofa-fabric.pdf') track('catalog_download')
+    }
+    document.addEventListener('click', handleClick)
+    return () => document.removeEventListener('click', handleClick)
+  }, [consent])
+  const set = (value: string) => {
+    localStorage.setItem(consentKey, value)
+    if (consent === 'yes' && value === 'no') {
+      for (const item of document.cookie.split(';')) {
+        const key = item.split('=')[0].trim()
+        if (/^_ga(?:_|$)/.test(key)) {
+          document.cookie = key + '=; Max-Age=0; Path=/'
+          document.cookie = key + '=; Max-Age=0; Path=/; Domain=fanmeitextile.com'
+        }
+      }
+      location.reload()
+    } else window.dispatchEvent(new Event('fanmei-consent'))
+  }
+  if (consent === 'unavailable') return null
+  return <div className="container analytics-settings">
+    <details open={consent === ''}>
+      <summary>Analytics preferences</summary>
+      <p>Optional analytics helps us understand how buyers use the website. <Link href="/privacy">Privacy notice</Link></p>
+      <button type="button" onClick={() => set('yes')}>Allow analytics</button>{' '}
+      <button type="button" onClick={() => set('no')}>Use without analytics</button>
+    </details>
+  </div>
+}

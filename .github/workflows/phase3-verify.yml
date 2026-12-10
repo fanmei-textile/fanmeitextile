@@ -1,0 +1,59 @@
+name: Phase 3 verification
+on:
+  push:
+    branches: [codex/phase3-lead-conversion-catalog]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: synthetic-qa
+        ports: [5432:5432]
+        options: --health-cmd "pg_isready" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Verify persistence and notification recovery in PostgreSQL
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: synthetic-qa
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role;'
+          psql -v ON_ERROR_STOP=1 -f db/001_inquiries.sql -f tests/inquiries-db.sql
+      - run: pnpm build
+      - name: Check production build using the browser
+        run: |
+          pnpm exec next start > next-test.log 2>&1 &
+          for i in {1..25}; do if curl -fsS http://localhost:3000/ >/dev/null; then break; fi; sleep 1; done
+          npm install --prefix "$RUNNER_TEMP/fanmei-browser" --no-save playwright@1.57.0
+          "$RUNNER_TEMP/fanmei-browser/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/fanmei-browser/node_modules" node tests/browser.cjs
+      - name: Run Lighthouse
+        run: |
+          pnpm dlx lighthouse@12.8.2 http://localhost:3000/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse-home.json
+          pnpm dlx lighthouse@12.8.2 http://localhost:3000/catalog --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse-catalog.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase3-web-verification
+          path: |
+            lighthouse-*.json
+            test-results
+            next-test.log

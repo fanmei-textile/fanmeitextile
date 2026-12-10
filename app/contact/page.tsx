@@ -17,7 +17,7 @@ export default function ContactPage() {
       <section className="contact-hero">
         <div className="container">
           <p className="eyebrow light">Contact Fanmei Textile</p>
-          <h1>Discuss a PVC Leather Requirement</h1>
+          <h1>Contact Fanmei for PVC Leather Quotes and Samples</h1>
           <p>Request a color card, sample match or bulk FOB quote. Share your furniture application, estimated quantity, target thickness, color or sample reference and expected order timing.</p>
         </div>
       </section>
@@ -35,7 +35,7 @@ export default function ContactPage() {
           </div>
           <div className="response-note"><strong>Helpful inquiry details</strong><p>Product application · thickness · color/texture · backing · quantity · required performance · timing</p></div>
         </div>
-        <RfqForm compact />
+        <RfqForm source="/contact" />
       </section>
 
       <section className="quote-band">
