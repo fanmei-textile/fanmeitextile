@@ -20,8 +20,8 @@ export function AnalyticsConsent() {
     if (!ga.gtag) {
       ga.dataLayer = []
       // Google's tag queue expects the standard gtag arguments object.
-      ga.gtag = function (...args: unknown[]) {
-        void args
+      ga.gtag = function () {
+        // eslint-disable-next-line prefer-rest-params -- preserve the provider's queue shape
         ga.dataLayer?.push(arguments)
       }
       ga.gtag('js', new Date())

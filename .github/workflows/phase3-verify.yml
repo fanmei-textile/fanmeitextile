@@ -41,7 +41,11 @@ jobs:
           pnpm exec next start > next-test.log 2>&1 &
           for i in {1..25}; do if curl -fsS http://localhost:3000/ >/dev/null; then break; fi; sleep 1; done
           npm install --prefix "$RUNNER_TEMP/fanmei-browser" --no-save playwright@1.57.0
-          "$RUNNER_TEMP/fanmei-browser/node_modules/.bin/playwright" install --with-deps chromium
+          if command -v google-chrome >/dev/null; then
+            export PLAYWRIGHT_BROWSER_CHANNEL=chrome
+          else
+            "$RUNNER_TEMP/fanmei-browser/node_modules/.bin/playwright" install --with-deps chromium
+          fi
           NODE_PATH="$RUNNER_TEMP/fanmei-browser/node_modules" node tests/browser.cjs
       - name: Check current public domain responses
         run: |

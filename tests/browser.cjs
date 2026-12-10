@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 
 const base = process.env.TEST_SITE_URL || 'http://localhost:3000'
 async function main() {
-  const browser = await chromium.launch({ headless: true })
+  const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || undefined })
   try {
     const routes = await (await fetch(base + '/sitemap.xml')).text()
     const urls = [...routes.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url))
