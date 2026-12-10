@@ -22,7 +22,7 @@ export default function CatalogPage() {
     </div></section>
     <section className="section container">
       <h2>Compare catalog series</h2>
-      <p>Use the PDF page numbers to cross-check each construction. Backing or tolerance shown as “Confirm” requires a specification check. Screen colors can differ from physical swatches.</p>
+      <p>Use the PDF page numbers to cross-check each construction. Confirm any unlisted backing or tolerance before ordering. Screen colors can differ from physical swatches.</p>
       <CatalogBrowser />
     </section>
     <QuickInquiry source="/catalog" />

@@ -2,13 +2,11 @@ name: Phase 3 verification
 on:
   push:
     branches: [codex/phase3-lead-conversion-catalog]
-  pull_request:
-    branches: [main]
 permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:17
@@ -45,6 +43,14 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/fanmei-browser" --no-save playwright@1.57.0
           "$RUNNER_TEMP/fanmei-browser/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/fanmei-browser/node_modules" node tests/browser.cjs
+      - name: Check current public domain responses
+        run: |
+          for host in www.fanmeitextile.com fanmeitextile.com fanmei-textile.vercel.app fanmeitextile.vercel.app; do
+            printf '\n%s\n' "$host" >> domain-baseline.txt
+            curl -sS --max-time 20 -D - "https://$host/" -o "$RUNNER_TEMP/$host.html" >> domain-baseline.txt 2>&1 || true
+            if test -f "$RUNNER_TEMP/$host.html"; then grep -oE '<link[^>]+rel="canonical"[^>]*>' "$RUNNER_TEMP/$host.html" >> domain-baseline.txt || true; fi
+          done
+          cat domain-baseline.txt
       - name: Run Lighthouse
         run: |
           pnpm dlx lighthouse@12.8.2 http://localhost:3000/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse-home.json
@@ -55,5 +61,6 @@ jobs:
           name: phase3-web-verification
           path: |
             lighthouse-*.json
+            domain-baseline.txt
             test-results
             next-test.log
