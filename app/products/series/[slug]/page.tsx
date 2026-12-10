@@ -33,6 +33,22 @@ export default async function RealSeriesPage({ params }: SeriesPageProps) {
   const source = `/products/series/${series.slug}`
   const record = catalog.find(item => item.slug === series.slug)
   const message = `Hello Fanmei Textile, I am interested in ${series.name}. Please share samples and an FOB quotation for my application.`
+  const catalogSchema = record ? {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: series.name + ' catalog constructions',
+    itemListElement: record.variants.map((variant, index) => ({
+      '@type': 'ListItem', position: index + 1,
+      item: {
+        '@type': 'Product', name: variant.code + ' PVC sofa upholstery leather', sku: variant.code,
+        image: site.url + series.image,
+        brand: { '@type': 'Brand', name: site.name },
+        additionalProperty: (series.variants?.find(item => item.name === variant.code)?.specifications || [])
+          .filter(property => property.value !== 'Confirm with sample')
+          .map(property => ({ '@type': 'PropertyValue', name: property.label, value: property.value })),
+      },
+    })),
+  } : null
   const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: site.url }, { '@type': 'ListItem', position: 2, name: 'Products', item: `${site.url}/products` },
     { '@type': 'ListItem', position: 3, name: series.name, item: `${site.url}/products/series/${series.slug}` },
@@ -62,6 +78,7 @@ export default async function RealSeriesPage({ params }: SeriesPageProps) {
 
     <section className="quote-band"><div className="container quote-band-inner"><div><p className="eyebrow light">Request this real series</p><h2>Confirm a color, sample and FOB quotation</h2><p>Include the series name, application, color reference, specification and estimated quantity.</p></div><div className="quote-band-actions"><Link className="button button-gold" href={inquiryLink(source, series.name, 'swatches')}>Request Swatches</Link><Link className="button button-ghost" href={inquiryLink(source, series.name)}>Get FOB Quote</Link></div></div></section>
     <QuickInquiry source={source} product={series.name} />
+    {catalogSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogSchema) }} />}
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
   </main>
 }
