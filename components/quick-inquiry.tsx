@@ -24,6 +24,6 @@ export function QuickInquiry({ source, product = '', kind = 'quote' }: { source:
       </div>
       <p>Swatch eligibility and freight are confirmed before dispatch.</p>
     </div>
-    <LazyInquiryForm product={product} source={source} kind={kind} />
+    <LazyInquiryForm product={product} source={source} kind={kind} href={inquiryLink(source, product, kind)} />
   </section>
 }
