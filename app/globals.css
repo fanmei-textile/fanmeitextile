@@ -462,3 +462,33 @@ select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(201, 150,
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+.quick-inquiry { display: grid; grid-template-columns: .85fr 1.15fr; gap: 2rem; align-items: start; }
+.quick-inquiry-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-block: 1rem; }
+.quick-inquiry-links a, .inquiry-privacy a, .buyer-guide a:not(.button) { text-decoration: underline; text-underline-offset: .2em; }
+.inquiry-fields { border: 0; min-width: 0; padding: 0; margin: 0; }
+.inquiry-fields > * { margin-block-end: 1rem; }
+.inquiry-options summary, .analytics-settings summary { cursor: pointer; padding-block: .65rem; }
+.inquiry-options .form-grid { padding-block: .5rem; }
+.rfq-form .inquiry-privacy { display: block; font-weight: 400; }
+.rfq-form .inquiry-privacy input { display: inline-block; width: auto; margin-right: .4rem; }
+.inquiry-error { color: #9c2323; font-weight: 600; }
+.catalog-filters { display: flex; flex-wrap: wrap; gap: .75rem 1.2rem; align-items: end; margin-block: 1.5rem; }
+.catalog-filters label { display: grid; gap: .3rem; }
+.catalog-filters select, .catalog-filters button, .analytics-settings button { min-height: 44px; padding: .4rem .55rem; }
+.catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; }
+.catalog-card > a { display: block; background: #f5f2e9; }
+.catalog-card img { width: 100%; height: 340px; object-fit: contain; }
+.catalog-table { overflow-x: auto; }
+.catalog-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.catalog-table td, .catalog-table th { padding: .45rem .25rem; border-bottom: 1px solid #d8d5cb; }
+.buyer-guide { max-width: 850px; }
+.buyer-guide section { margin-block: 2rem; }
+.analytics-settings { padding-block: 1rem 5rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 3px solid #a85f18; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .quick-inquiry { grid-template-columns: 1fr; gap: 1rem; }
+  .catalog-card img { height: 295px; }
+  .catalog-filters label { flex: 1 1 125px; }
+}

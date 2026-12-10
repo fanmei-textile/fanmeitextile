@@ -1,3 +1,4 @@
+import { QuickInquiry, inquiryLink } from '@/components/quick-inquiry'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -89,7 +90,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <div><dt>FCL lead time</dt><dd>Approx. 7–10 days after confirmation</dd></div>
           </dl>
           <div className="hero-actions dark-actions">
-            <Link className="button button-dark" href={`/rfq?product=${encodeURIComponent(product.name)}`}>Ask for an FOB Quote</Link>
+            <Link className="button button-dark" href={inquiryLink(`/products/${product.slug}`, product.name)}>Ask for an FOB Quote</Link>
             <a className="button button-outline" href={whatsappUrl(productMessage)} target="_blank" rel="noreferrer">Ask on WhatsApp</a>
           </div>
         </div>
@@ -181,7 +182,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               <li key={step}><span>{index + 1}</span><p>{step}</p></li>
             ))}
           </ol>
-          <div className="section-cta"><Link className="button button-gold" href={`/rfq?product=${encodeURIComponent(product.name)}`}>Start specification matching</Link></div>
+          <div className="section-cta"><Link className="button button-gold" href={inquiryLink(`/products/${product.slug}`, product.name)}>Start specification matching</Link></div>
         </div>
       </section>
 
@@ -191,6 +192,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <QuickInquiry source={`/products/${product.slug}`} product={product.name} />
     </main>
   )
 }

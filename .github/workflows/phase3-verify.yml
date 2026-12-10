@@ -1,0 +1,88 @@
+name: Phase 3 verification
+on:
+  push:
+    branches: [codex/phase3-lead-conversion-catalog]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: synthetic-qa
+        ports: [5432:5432]
+        options: --health-cmd "pg_isready" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Verify persistence and notification recovery in PostgreSQL
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: synthetic-qa
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role;'
+          psql -v ON_ERROR_STOP=1 -f db/001_inquiries.sql -f tests/inquiries-db.sql
+      - run: pnpm build
+      - name: Check production build using the browser
+        run: |
+          pnpm exec next start > next-test.log 2>&1 &
+          for i in {1..25}; do if curl -fsS http://localhost:3000/ >/dev/null; then break; fi; sleep 1; done
+          npm install --prefix "$RUNNER_TEMP/fanmei-browser" --no-save playwright@1.57.0
+          if command -v google-chrome >/dev/null; then
+            export PLAYWRIGHT_BROWSER_CHANNEL=chrome
+          else
+            "$RUNNER_TEMP/fanmei-browser/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+          NODE_PATH="$RUNNER_TEMP/fanmei-browser/node_modules" node tests/browser.cjs
+      - name: Check current public domain responses
+        run: |
+          for host in www.fanmeitextile.com fanmeitextile.com fanmei-textile.vercel.app fanmeitextile.vercel.app; do
+            printf '\n%s\n' "$host" >> domain-baseline.txt
+            curl -sS --max-time 20 -D - "https://$host/" -o "$RUNNER_TEMP/$host.html" >> domain-baseline.txt 2>&1 || true
+            if test -f "$RUNNER_TEMP/$host.html"; then grep -oE '<link[^>]+rel="canonical"[^>]*>' "$RUNNER_TEMP/$host.html" >> domain-baseline.txt || true; fi
+          done
+          cat domain-baseline.txt
+      - name: Check out the production baseline for a same-runner benchmark
+        uses: actions/checkout@v4
+        with:
+          ref: e3bb555c9234fb202ba4325e2ed838178ee91060
+          path: performance-baseline
+      - name: Build the production baseline
+        working-directory: performance-baseline
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm exec next start -p 3001 > ../baseline-next.log 2>&1 &
+          for i in {1..25}; do if curl -fsS http://localhost:3001/ >/dev/null; then break; fi; sleep 1; done
+      - name: Run Lighthouse
+        run: |
+          pnpm dlx lighthouse@12.8.2 http://localhost:3000/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse-home.json
+          pnpm dlx lighthouse@12.8.2 http://localhost:3001/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse-baseline-local.json
+          pnpm dlx lighthouse@12.8.2 https://www.fanmeitextile.com/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse-production-baseline.json || true
+          pnpm dlx lighthouse@12.8.2 http://localhost:3000/catalog --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse-catalog.json
+      - name: Summarize Lighthouse measurements
+        if: always()
+        run: |
+          node -e 'const fs=require("fs"); for (const path of fs.readdirSync(".").filter(p=>/^lighthouse-.*json$/.test(p))) {const r=JSON.parse(fs.readFileSync(path)); console.log(path,JSON.stringify({scores:Object.fromEntries(Object.entries(r.categories||{}).map(([k,v])=>[k,v.score])),LCP:r.audits?.["largest-contentful-paint"]?.displayValue,CLS:r.audits?.["cumulative-layout-shift"]?.displayValue,error:r.runtimeError?.message}));}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase3-web-verification
+          path: |
+            lighthouse-*.json
+            domain-baseline.txt
+            test-results
+            next-test.log

@@ -1,7 +1,7 @@
 export const factorySpecifications = {
   capacity: 'Approx. 2,000,000 meters / month',
   width: '140–142 cm',
-  thickness: '0.6–2.0 mm',
+  thickness: 'Varies by model. Selected catalog constructions reach 2.0 mm.',
   moq: 'Usually 800–1,000 meters / color, depending on specification',
   leadTime: 'Approx. 7–10 days for one FCL after order and specification confirmation',
   tradeTerm: 'FOB',

@@ -33,11 +33,11 @@ export const products: Product[] = [
     purchaseFocus: 'For sofa manufacturing, buyers normally confirm hand feel, grain, color continuity, backing, thickness and sewing or wrapping behavior before bulk ordering.',
     texture: 'Fine grain, medium grain, vintage and customer-sample embossing',
     backing: 'Knitted, woven or non-woven options selected for the target sofa construction',
-    seoTitle: 'PVC Sofa Leather Manufacturer',
+    seoTitle: 'PVC Sofa Leather for Bulk Furniture Orders',
     metaDescription: 'Factory-direct PVC sofa leather for sofa factories and distributors. Compare colors, grains and backing options, then request swatches or a bulk FOB quote.',
     quoteChecks: ['Sofa or recliner application', 'Target thickness and weight', 'Front, back and side photos or physical sample', 'Color, grain and backing', 'Quantity per color'],
     faqs: [
-      { question: 'What thickness is available for PVC sofa leather?', answer: 'Fanmei can discuss PVC sofa leather from 0.6 to 2.0 mm. The suitable construction depends on the sofa application, backing, hand feel and target weight.' },
+      { question: 'What thickness is available for PVC sofa leather?', answer: 'Catalog thickness varies by model, and selected constructions reach 2.0 mm. The suitable construction depends on the sofa application, backing, hand feel and target weight.' },
       { question: 'Can Fanmei develop sofa leather from my sample?', answer: 'Yes. A physical sample can be evaluated for surface, embossing, thickness, weight, backing, color and construction before sample development and quotation.' },
     ],
   },
@@ -54,7 +54,7 @@ export const products: Product[] = [
     purchaseFocus: 'Upholstery programs often need one construction across several furniture shapes. Confirm the application, wrapping method, surface, backing and performance target before sampling.',
     texture: 'Multiple furniture grains with customer color and embossing development',
     backing: 'Knitted, woven and non-woven options according to the finished application',
-    seoTitle: 'PVC Upholstery Leather Manufacturer',
+    seoTitle: 'PVC Upholstery Leather Supplier for Furniture Makers',
     metaDescription: 'Source PVC upholstery leather for furniture and hotel seating from Fanmei in China. Compare color cards and request samples or a factory FOB quote.',
     quoteChecks: ['Finished furniture application', 'Required surface and hand feel', 'Thickness or target gsm', 'Backing construction', 'Order quantity and timing'],
     faqs: [
@@ -135,7 +135,7 @@ export const products: Product[] = [
     purchaseFocus: 'The most useful starting point is a physical target sample plus application, thickness, weight and quantity. Fanmei evaluates the sample before proposing a construction and FOB quotation.',
     texture: 'Developed from customer sample evaluation or selected embossing',
     backing: 'Knitted, woven or non-woven backing selected for the target construction',
-    seoTitle: 'Custom PVC Leather Manufacturer',
+    seoTitle: 'Custom PVC Leather, Color and Grain Matching',
     metaDescription: 'Develop custom PVC leather for sofa upholstery from a reference sample. Discuss color, grain, backing, thickness and weight before approving a sample.',
     quoteChecks: ['Front, back and side sample photos', 'Physical sample when available', 'Thickness and gsm or weight', 'Application and backing', 'Quantity and target timing'],
     faqs: [

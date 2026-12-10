@@ -1,3 +1,4 @@
+import { QuickInquiry } from '@/components/quick-inquiry'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -43,5 +44,6 @@ export default function SampleBasedCustomizationPage() {
     <section className="quote-band"><div className="container quote-band-inner"><div><p className="eyebrow light">Ready to compare a material?</p><h2>Send your sample and order requirement</h2><p>Include application, thickness, quantity, color and expected timing for a useful first review.</p></div><div className="quote-band-actions"><a className="button button-gold" href={whatsappUrl(message)} target="_blank" rel="noreferrer">Send Your Sample</a><Link className="button button-ghost" href="/rfq">Get Factory FOB Quote</Link></div></div></section>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-  </main>
+    <QuickInquiry source="/sample-based-customization" kind="sample" />
+    </main>
 }
