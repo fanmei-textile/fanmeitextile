@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/breadcrumbs'
-import { analyticsPath } from '@/lib/analytics'
+import { analyticsPath } from '@/lib/analytics-config'
 import { RfqForm, type InquiryKind } from '@/components/rfq-form'
 
 export const metadata: Metadata = {

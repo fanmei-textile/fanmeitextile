@@ -37,6 +37,8 @@ async function main() {
       assert.deepEqual(results.filter(([, status]) => status >= 400), [], 'Broken internal links')
       await page.goto(base + '/catalog')
       assert.equal(await page.locator('.catalog-card').count(), 12)
+      await page.getByRole('button', { name:'Open inquiry form' }).click()
+      await page.locator('.quick-inquiry input[name=name]').waitFor({ state:'visible' })
       await page.getByRole('combobox', { name:'Backing', exact:true }).selectOption('fleece')
       assert.equal(await page.locator('.catalog-card').count(), 2)
       const pdf = await context.request.get(base + '/catalog/fanmei-pvc-sofa-fabric.pdf')

@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { products } from '@/lib/products'
 import { realProductSeries } from '@/lib/real-series'
 import { defaultWhatsAppMessage, site, whatsappUrl } from '@/lib/site'
-import { analyticsPath, track } from '@/lib/analytics'
+import { track, type AnalyticsEvent } from '@/lib/analytics'
+import { analyticsPath, analyticsProduct } from '@/lib/analytics-config'
 import { MAX_FILES, MAX_FILE_BYTES } from '@/lib/inquiry-validation'
 
 type Turnstile = { render(el: HTMLElement, config: Record<string, unknown>): string; remove(id: string): void; reset(id: string): void }
@@ -14,8 +15,8 @@ const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 const kinds = { quote: 'Factory quote', swatches: 'Physical swatches', sample: 'Sample matching', catalog: 'Electronic catalog' }
 export type InquiryKind = keyof typeof kinds
 
-export function RfqForm({ defaultProduct = '', source = '', compact = false, defaultKind = 'quote' }: {
-  defaultProduct?: string; source?: string; compact?: boolean; defaultKind?: InquiryKind
+export function RfqForm({ defaultProduct = '', source = '', defaultKind = 'quote' }: {
+  defaultProduct?: string; source?: string; defaultKind?: InquiryKind
 }) {
   const widget = useRef<HTMLDivElement>(null)
   const widgetId = useRef<string>(null)
@@ -28,10 +29,10 @@ export function RfqForm({ defaultProduct = '', source = '', compact = false, def
   const [error, setError] = useState('')
   const [token, setToken] = useState('')
   const [kind, setKind] = useState(defaultKind)
-  const [expanded, setExpanded] = useState(!compact)
+  const report = (event: AnalyticsEvent, product = defaultProduct) => track(event, analyticsProduct(product), kind, analyticsPath(location.pathname))
 
   useEffect(() => {
-    if (!siteKey || !expanded) return
+    if (!siteKey) return
     const render = () => {
       if (!widget.current || widgetId.current !== null || !challenge()) return
       widgetId.current = challenge()!.render(widget.current, {
@@ -54,7 +55,7 @@ export function RfqForm({ defaultProduct = '', source = '', compact = false, def
       if (widgetId.current !== null) challenge()?.remove(widgetId.current)
       widgetId.current = null
     }
-  }, [expanded])
+  }, [])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -62,14 +63,14 @@ export function RfqForm({ defaultProduct = '', source = '', compact = false, def
     setError('')
     if (!siteKey || !token) {
       setError(siteKey ? 'Complete the security check before submitting.' : 'The online form is temporarily unavailable. Please use WhatsApp or email.')
-      track('rfq_error', defaultProduct, kind)
+      report('rfq_error')
       return
     }
     const data = new FormData(event.currentTarget)
     const photos = data.getAll('photos').filter((item): item is File => item instanceof File && item.size > 0)
     if (photos.length > MAX_FILES || photos.some(file => file.size > MAX_FILE_BYTES)) {
       setError('Choose up to three photos, each no larger than 900 KB.')
-      track('rfq_error', defaultProduct, kind)
+      report('rfq_error')
       return
     }
     const currentPath = analyticsPath(location.pathname)
@@ -93,12 +94,12 @@ export function RfqForm({ defaultProduct = '', source = '', compact = false, def
       setStatus(result.id)
       const product = String(data.get('product') || '')
       if (!result.duplicate) {
-        track('generate_lead', product, kind)
-        if (kind === 'sample' || kind === 'swatches') track('sample_request', product, kind)
+        report('generate_lead', product)
+        if (kind === 'sample' || kind === 'swatches') report('sample_request', product)
       }
     } catch (failure) {
       setError(failure instanceof Error && failure.name === 'Error' ? failure.message : 'We could not confirm your inquiry. Retry with the same details or contact us directly.')
-      track('rfq_error', String(data.get('product') || ''), kind)
+      report('rfq_error', String(data.get('product') || ''))
     } finally {
       setBusy(false)
       pending.current = false
@@ -109,10 +110,9 @@ export function RfqForm({ defaultProduct = '', source = '', compact = false, def
 
   return <>
     {status ? <div className="rfq-form" role="status"><h2>Inquiry received</h2><p>Your reference is <strong>{status}</strong>. Keep this number for follow-up.</p></div> :
-    <form className={`rfq-form${compact ? ' compact' : ''}`} onSubmit={submit}
-      onFocus={() => { if (!started.current) { started.current = true; track('rfq_start', defaultProduct, kind) } }}>
+    <form className="rfq-form" onSubmit={submit}
+      onFocus={() => { if (!started.current) { started.current = true; report('rfq_start') } }}>
       <div className="form-intro"><h2>Tell us what you need</h2><p>For quotes, swatches and sample matching.</p></div>
-      {!expanded ? <button className="button button-dark" type="button" onClick={() => setExpanded(true)}>Open inquiry form</button> :
       <fieldset disabled={busy} className="inquiry-fields">
         <div className="form-grid">
           <label>Name <input name="name" autoComplete="name" maxLength={120} required /></label>
@@ -139,7 +139,7 @@ export function RfqForm({ defaultProduct = '', source = '', compact = false, def
         {kind === 'swatches' && <p>Ask whether your swatches qualify at no charge. We confirm availability and shipping costs before dispatch.</p>}
         {kind === 'sample' && <p>We will confirm where to send a physical sample after reviewing your request.</p>}
         <button className="button button-dark" type="submit">{busy ? 'Saving inquiry…' : 'Send inquiry'}</button>
-      </fieldset>}
+      </fieldset>
       {error && <p role="alert" className="inquiry-error">{error}</p>}
       <div className="form-actions">
         <a href={whatsappUrl(defaultWhatsAppMessage)} rel="noreferrer" target="_blank">Chat on WhatsApp</a>

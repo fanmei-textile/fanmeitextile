@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { publicPaths } from '@/lib/analytics-config'
 import { AnalyticsConsent } from '@/components/analytics-consent'
 import { InquiryEntry } from '@/components/inquiry-entry'
 import { SiteFooter } from '@/components/site-footer'
@@ -78,8 +79,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         {children}
         <SiteFooter />
-        <InquiryEntry />
-        <AnalyticsConsent />
+        <InquiryEntry paths={publicPaths} />
+        <AnalyticsConsent paths={publicPaths} />
         <WhatsAppCta />
         <script
           type="application/ld+json"

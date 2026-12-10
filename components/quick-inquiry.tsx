@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { catalogPdf } from '@/lib/catalog-data'
 import { defaultWhatsAppMessage, whatsappUrl } from '@/lib/site'
-import { RfqForm, type InquiryKind } from './rfq-form'
+import { LazyInquiryForm } from './lazy-inquiry-form'
+import type { InquiryKind } from './rfq-form'
 
 export function inquiryLink(source: string, product = '', kind: InquiryKind = 'quote') {
   const params = new URLSearchParams({ source, kind })
@@ -23,6 +24,6 @@ export function QuickInquiry({ source, product = '', kind = 'quote' }: { source:
       </div>
       <p>Swatch eligibility and freight are confirmed before dispatch.</p>
     </div>
-    <RfqForm compact defaultProduct={product} source={source} defaultKind={kind} />
+    <LazyInquiryForm product={product} source={source} kind={kind} />
   </section>
 }

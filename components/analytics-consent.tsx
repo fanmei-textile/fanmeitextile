@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useSyncExternalStore, useEffect } from 'react'
-import { analyticsPath, consentKey, measurementId, track } from '@/lib/analytics'
+import { consentKey, measurementId, track } from '@/lib/analytics'
 
 function readConsent() {
   if (!/^G-[A-Z0-9]+$/.test(measurementId) || location.hostname !== 'www.fanmeitextile.com') return 'unavailable'
@@ -12,10 +12,11 @@ function subscribe(callback: () => void) {
   window.addEventListener('storage', callback)
   return () => { window.removeEventListener('fanmei-consent', callback); window.removeEventListener('storage', callback) }
 }
-export function AnalyticsConsent() {
+export function AnalyticsConsent({ paths }: { paths: string[] }) {
   const consent = useSyncExternalStore(subscribe, readConsent, () => 'unavailable')
   useEffect(() => {
     if (consent !== 'yes') return
+    const currentPath = () => paths.includes(location.pathname) ? location.pathname : '/'
     const ga = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
     if (!ga.gtag) {
       ga.dataLayer = []
@@ -27,7 +28,7 @@ export function AnalyticsConsent() {
       ga.gtag('js', new Date())
       ga.gtag('config', measurementId, {
         send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-        page_location: 'https://www.fanmeitextile.com' + analyticsPath(location.pathname), page_referrer: '',
+        page_location: 'https://www.fanmeitextile.com' + currentPath(), page_referrer: '',
       })
       const script = document.createElement('script')
       script.async = true
@@ -38,13 +39,13 @@ export function AnalyticsConsent() {
     function handleClick(event: MouseEvent) {
       const anchor = (event.target as Element)?.closest?.('a')
       const href = anchor?.getAttribute('href') || ''
-      if (href.startsWith('https://wa.me/')) track('whatsapp_click')
-      if (href.startsWith('mailto:')) track('email_click')
-      if (href === '/catalog/fanmei-pvc-sofa-fabric.pdf') track('catalog_download')
+      if (href.startsWith('https://wa.me/')) track('whatsapp_click', '', '', currentPath())
+      if (href.startsWith('mailto:')) track('email_click', '', '', currentPath())
+      if (href === '/catalog/fanmei-pvc-sofa-fabric.pdf') track('catalog_download', '', '', currentPath())
     }
     document.addEventListener('click', handleClick)
     return () => document.removeEventListener('click', handleClick)
-  }, [consent])
+  }, [consent, paths])
   const set = (value: string) => {
     localStorage.setItem(consentKey, value)
     if (consent === 'yes' && value === 'no') {
