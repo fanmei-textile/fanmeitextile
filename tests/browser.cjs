@@ -52,7 +52,7 @@ async function main() {
       await page.locator('textarea[name=requirements]').fill('Synthetic browser test only.')
       await page.locator('input[name=privacy]').check()
       await page.getByRole('button', { name:'Send inquiry' }).click()
-      assert.match(await page.getByRole('alert').textContent(), /temporarily unavailable/)
+      assert.match(await page.locator('.inquiry-error').textContent(), /temporarily unavailable/)
       assert.deepEqual([...errors], [], 'Unexpected browser/network errors')
       await context.close()
     }

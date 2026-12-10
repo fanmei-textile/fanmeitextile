@@ -19,7 +19,11 @@ export function AnalyticsConsent() {
     const ga = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
     if (!ga.gtag) {
       ga.dataLayer = []
-      ga.gtag = (...args: unknown[]) => { ga.dataLayer?.push(args) }
+      // Google's tag queue expects the standard gtag arguments object.
+      ga.gtag = function (...args: unknown[]) {
+        void args
+        ga.dataLayer?.push(arguments)
+      }
       ga.gtag('js', new Date())
       ga.gtag('config', measurementId, {
         send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
