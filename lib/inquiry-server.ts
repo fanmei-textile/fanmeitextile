@@ -64,7 +64,21 @@ export async function verifyChallenge(token: string, hostname: string) {
   if (!secret) throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable. Please use WhatsApp or email.')
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({secret, response: token}), signal: AbortSignal.timeout(10000) })
   const result = await response.json() as { success?: boolean; hostname?: string; action?: string }
-  if (!response.ok || !result.success || result.hostname !== hostname || result.action !== 'inquiry') throw new InquiryError(400, 'challenge_failed', 'Please complete the security check and try again.')
+  const matchesWidget = result.hostname === hostname && result.action === 'inquiry'
+  // Remove this test response check from Draft PR #4 after the private Netlify acceptance test.
+  const matchesNetlifyTest = process.env.INQUIRY_NETLIFY_IP_PROOF === 'true'
+    && !process.env.VERCEL
+    && process.env.VERCEL_ENV === 'preview'
+    && hostname === 'deploy-preview-4--fanmei-textile-phase3-test.netlify.app'
+    && process.env.SUPABASE_URL === 'https://hzdolmplbmyqrghzprsv.supabase.co'
+    && Boolean(process.env.INQUIRY_TEST_RECIPIENT)
+    && Date.now() < Date.parse(process.env.INQUIRY_QA_EXPIRES_AT ?? '')
+    && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY === '1x00000000000000000000AA'
+    && secret === '1x0000000000000000000000000000000AA'
+    && token === 'XXXX.DUMMY.TOKEN.XXXX'
+    && result.hostname === 'example.com'
+    && result.action === undefined
+  if (!response.ok || !result.success || (!matchesWidget && !matchesNetlifyTest)) throw new InquiryError(400, 'challenge_failed', 'Please complete the security check and try again.')
 }
 
 type Notification = { id: string; payload: Inquiry; attempt: number }
