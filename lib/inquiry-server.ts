@@ -22,6 +22,21 @@ export async function rpc<T>(name: string, body: Record<string, unknown>): Promi
 }
 
 export function clientHash(request: Request) {
+  if (process.env.INQUIRY_NETLIFY_IP_PROOF === 'true') {
+    const salt = process.env.INQUIRY_IP_SALT
+    const bucket = request.headers.get('x-fanmei-client-bucket') || ''
+    const proof = request.headers.get('x-fanmei-client-proof') || ''
+    const hexDigest = /^[a-f0-9]{64}$/
+    if (!salt || !hexDigest.test(bucket) || !hexDigest.test(proof)) {
+      throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable.')
+    }
+    const expected = createHmac('sha256', salt).update(`netlify-inquiry:${bucket}`).digest()
+    if (!timingSafeEqual(expected, Buffer.from(proof, 'hex'))) {
+      throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable.')
+    }
+    return bucket
+  }
+
   // Vercel overwrites x-vercel-forwarded-for. Do not trust arbitrary forwarded headers.
   const address = process.env.VERCEL ? request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() : 'local-test'
   if (!address || !process.env.INQUIRY_IP_SALT) throw new InquiryError(503, 'unavailable', 'Please use WhatsApp or email while online inquiries are unavailable.')
@@ -53,6 +68,46 @@ export async function verifyChallenge(token: string, hostname: string) {
 }
 
 type Notification = { id: string; payload: Inquiry; attempt: number }
+function inquiryEmail({ id, payload }: Notification) {
+  const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+  const visibleRows = (rows: Array<[string, string | undefined]>) => rows
+    .flatMap(([label, value]) => value?.trim() ? [[label, value.trim()] as const] : [])
+  const requestTypes = { quote: 'Factory quote', swatches: 'Physical swatches', sample: 'Sample matching', catalog: 'Electronic catalog' }
+  const keyFields = visibleRows([
+    ['Customer contact', payload.contact],
+    ['Product', payload.product],
+    ['Quantity', payload.quantity],
+  ])
+  const details = visibleRows([
+    ['Customer name', payload.name], ['Company', payload.company], ['Country', payload.country],
+    ['Request type', requestTypes[payload.kind]], ['Thickness', payload.thickness],
+    ['Weight', payload.weight], ['Color', payload.color], ['Backing', payload.backing],
+    ['Form source', payload.source], ['Entry page', payload.entry],
+    ['Campaign source', payload.campaign?.utm_source], ['Campaign medium', payload.campaign?.utm_medium],
+    ['Consent version', payload.consentVersion],
+  ])
+  const reference = `Inquiry reference: ${id}`
+  const photos = 'Reference photos are available only through the authenticated inquiry manager.'
+  const requirements = payload.requirements?.trim()
+  const toText = (rows: typeof keyFields) => rows.map(([label, value]) => `${label}: ${value}`).join('\n')
+  const toHtml = (rows: typeof keyFields) => rows.map(([label, value]) =>
+    `<p style="margin:0 0 8px"><strong>${label}:</strong> ${escapeHtml(value)}</p>`
+  ).join('')
+  return {
+    text: [reference, toText(keyFields), requirements && `Requirements\n${requirements}`, toText(details), photos]
+      .filter(Boolean).join('\n\n'),
+    html: `<div style="font:16px/1.5 Arial,sans-serif;color:#20242b">
+      <h1 style="font-size:22px;margin:0 0 8px">New Fanmei inquiry</h1>
+      <p style="margin:0 0 20px;color:#424953">${escapeHtml(reference)}</p>
+      ${toHtml(keyFields)}
+      ${requirements ? `<h2 style="font-size:18px;margin:18px 0 6px">Requirements</h2><p>${escapeHtml(requirements).replace(/\r?\n/g, '<br>')}</p>` : ''}
+      ${details.length ? `<h2 style="font-size:18px;margin:18px 0 6px">Additional details</h2>${toHtml(details)}` : ''}
+      <p style="margin:20px 0 0;color:#424953">${photos}</p>
+    </div>`,
+  }
+}
+
 export async function deliverNotification(id?: string) {
   const sender = process.env.RESEND_FROM
   if (process.env.VERCEL_ENV !== 'production' && !process.env.INQUIRY_TEST_RECIPIENT) return 'pending'
@@ -63,14 +118,25 @@ export async function deliverNotification(id?: string) {
   if (!job) return 'pending'
   let sent = false
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const envelope = {
+      from: sender, to: [process.env.INQUIRY_TEST_RECIPIENT || 'wt657200@gmail.com'],
+      ...(job.payload.contact.includes('@') ? { reply_to: job.payload.contact } : {}),
+      subject: `Fanmei inquiry ${job.id}`,
+    }
+    const send = (body: { text: string; html?: string }) => fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `inquiry-${job.id}` },
-      body: JSON.stringify({ from: sender, to: [process.env.INQUIRY_TEST_RECIPIENT || 'wt657200@gmail.com'],
-        ...(job.payload.contact.includes('@') ? { reply_to: job.payload.contact } : {}),
-        subject: `Fanmei inquiry ${job.id}`, text: `Inquiry ${job.id}\n\n${Object.entries(job.payload).map(([k,v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join('\n')}\n\nReference photos are available only through the authenticated inquiry manager.` }),
+      body: JSON.stringify({ ...envelope, ...body }),
       signal: AbortSignal.timeout(10000),
     })
+    const response = await send(inquiryEmail(job))
     sent = response.ok
+    if (response.status === 409 && (await response.json().catch(() => null))?.name === 'invalid_idempotent_request') {
+      // A deployment can interrupt a retry after Resend has already accepted the old format.
+      // Replay that exact request with the same key so Resend can return its original result.
+      const fields = Object.entries(job.payload).map(([key, value]) => `${key}: ${typeof value === 'object' ? JSON.stringify(value) : value}`)
+      const text = `Inquiry ${job.id}\n\n${fields.join('\n')}\n\nReference photos are available only through the authenticated inquiry manager.`
+      sent = (await send({ text })).ok
+    }
   } catch { sent = false }
   await rpc('finish_inquiry_notification', { p_id: job.id, p_attempt: job.attempt, p_sent: sent })
   return sent ? 'sent' : 'pending'
