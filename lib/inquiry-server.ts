@@ -49,7 +49,21 @@ export async function verifyChallenge(token: string, hostname: string) {
   if (!secret) throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable. Please use WhatsApp or email.')
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({secret, response: token}), signal: AbortSignal.timeout(10000) })
   const result = await response.json() as { success?: boolean; hostname?: string; action?: string }
-  if (!response.ok || !result.success || result.hostname !== hostname || result.action !== 'inquiry') throw new InquiryError(400, 'challenge_failed', 'Please complete the security check and try again.')
+  const matchesRealChallenge = result.hostname === hostname && result.action === 'inquiry'
+  // Cloudflare's dummy response has a fixed hostname and no action.
+  // Only the isolated, time-limited QA Preview may accept it.
+  const matchesPreviewTest = process.env.VERCEL_ENV === 'preview'
+    && process.env.VERCEL_GIT_COMMIT_REF === 'codex/phase3-service-qa'
+    && hostname === process.env.VERCEL_URL
+    && Date.now() < Date.parse(process.env.INQUIRY_QA_EXPIRES_AT ?? '')
+    && secret === '1x0000000000000000000000000000000AA'
+    && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY === '1x00000000000000000000AA'
+    && token === 'XXXX.DUMMY.TOKEN.XXXX'
+    && result.hostname === 'example.com'
+    && result.action === undefined
+  if (!response.ok || !result.success || (!matchesRealChallenge && !matchesPreviewTest)) {
+    throw new InquiryError(400, 'challenge_failed', 'Please complete the security check and try again.')
+  }
 }
 
 type Notification = { id: string; payload: Inquiry; attempt: number }
