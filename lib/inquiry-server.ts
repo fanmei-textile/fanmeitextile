@@ -22,6 +22,21 @@ export async function rpc<T>(name: string, body: Record<string, unknown>): Promi
 }
 
 export function clientHash(request: Request) {
+  if (process.env.INQUIRY_NETLIFY_IP_PROOF === 'true') {
+    const salt = process.env.INQUIRY_IP_SALT
+    const bucket = request.headers.get('x-fanmei-client-bucket') || ''
+    const proof = request.headers.get('x-fanmei-client-proof') || ''
+    const hexDigest = /^[a-f0-9]{64}$/
+    if (!salt || !hexDigest.test(bucket) || !hexDigest.test(proof)) {
+      throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable.')
+    }
+    const expected = createHmac('sha256', salt).update(`netlify-inquiry:${bucket}`).digest()
+    if (!timingSafeEqual(expected, Buffer.from(proof, 'hex'))) {
+      throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable.')
+    }
+    return bucket
+  }
+
   // Vercel overwrites x-vercel-forwarded-for. Do not trust arbitrary forwarded headers.
   const address = process.env.VERCEL ? request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() : 'local-test'
   if (!address || !process.env.INQUIRY_IP_SALT) throw new InquiryError(503, 'unavailable', 'Please use WhatsApp or email while online inquiries are unavailable.')
