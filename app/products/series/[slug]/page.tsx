@@ -57,7 +57,7 @@ export default async function RealSeriesPage({ params }: SeriesPageProps) {
   return <main id="main-content">
     <div className="container"><Breadcrumbs items={[{ label: 'Products', href: '/products' }, { label: series.name }]} /></div>
     <section className="section product-detail-hero container">
-      <a href={series.image} className="product-detail-media real-card-media" aria-label={`Enlarge ${series.name} color card`}><Image src={series.image} alt={series.imageAlt} width={1200} height={1500} priority sizes="(max-width: 900px) 100vw, 52vw" /></a>
+      <a href={series.image} className="product-detail-media real-card-media" aria-label={`Enlarge ${series.name} color card`}><Image src={series.image} alt={series.imageAlt} width={series.imageWidth} height={series.imageHeight} priority sizes="(max-width: 900px) 100vw, 52vw" /></a>
       <div className="product-detail-copy"><p className="eyebrow">Real Fanmei product series</p><h1>{series.name}</h1><p className="lead">{series.summary}</p><p>{series.surface}</p>
         <div className="hero-actions dark-actions"><Link className="button button-dark" href={inquiryLink(source, series.name)}>Get Factory FOB Quote</Link><a className="button button-outline" href={whatsappUrl(message)} target="_blank" rel="noreferrer">Ask on WhatsApp</a></div>
       </div>

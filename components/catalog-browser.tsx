@@ -31,7 +31,7 @@ export function CatalogBrowser() {
     </div>
     <p role="status">{entries.length} series</p>
     <div className="catalog-grid">{entries.map(item => <article className="product-card catalog-card" key={item.slug}>
-      <a href={item.image} aria-label={`Enlarge ${item.series} color card`}><Image src={item.image} alt={`${item.series} original PVC color card`} width={320} height={400} sizes="(max-width: 700px) 75vw, 260px" /></a>
+      <a href={item.image} aria-label={`Enlarge ${item.series} color card`}><Image src={item.image} alt={`${item.series} original PVC color card`} width={item.imageWidth} height={item.imageHeight} sizes="(max-width: 760px) 70vw, 260px" /></a>
       <div className="product-card-copy">
         <h3><Link href={`/products/series/${item.slug}`}>{item.series}</Link></h3>
         <p>{item.grain} · {item.application}</p>

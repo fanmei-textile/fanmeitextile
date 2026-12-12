@@ -1,5 +1,5 @@
 export type CatalogVariant = { code: string; min: number; max: number; gsm: number; tolerance: string }
-export type CatalogSeries = { slug: string; series: string; page: number; backing: string; grain: string; application: string; width: string; image: string; variants: CatalogVariant[] }
+export type CatalogSeries = { slug: string; series: string; page: number; backing: string; grain: string; application: string; width: string; image: string; imageWidth: number; imageHeight: number; variants: CatalogVariant[] }
 
 export const catalog: CatalogSeries[] = [
   {
@@ -11,6 +11,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/p62.webp",
+    "imageWidth": 807,
+    "imageHeight": 1477,
     "variants": [
       {
         "code": "P62",
@@ -30,6 +32,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/1001.webp",
+    "imageWidth": 308,
+    "imageHeight": 616,
     "variants": [
       {
         "code": "1001",
@@ -49,6 +53,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/9001-4001.webp",
+    "imageWidth": 962,
+    "imageHeight": 1598,
     "variants": [
       {
         "code": "9001",
@@ -68,6 +74,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/y006.webp",
+    "imageWidth": 251,
+    "imageHeight": 664,
     "variants": [
       {
         "code": "Y006B",
@@ -94,6 +102,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/y007.webp",
+    "imageWidth": 290,
+    "imageHeight": 675,
     "variants": [
       {
         "code": "Y007A",
@@ -120,6 +130,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/1015.webp",
+    "imageWidth": 293,
+    "imageHeight": 656,
     "variants": [
       {
         "code": "1015A",
@@ -153,6 +165,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/2889.webp",
+    "imageWidth": 295,
+    "imageHeight": 695,
     "variants": [
       {
         "code": "2889A",
@@ -186,6 +200,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/ly2888.webp",
+    "imageWidth": 218,
+    "imageHeight": 672,
     "variants": [
       {
         "code": "LY2888A",
@@ -219,6 +235,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/sl2788.webp",
+    "imageWidth": 197,
+    "imageHeight": 685,
     "variants": [
       {
         "code": "SL2788A",
@@ -252,6 +270,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/qy2688.webp",
+    "imageWidth": 227,
+    "imageHeight": 727,
     "variants": [
       {
         "code": "QY2688A",
@@ -278,6 +298,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/zx2388.webp",
+    "imageWidth": 232,
+    "imageHeight": 672,
     "variants": [
       {
         "code": "ZX2388A",
@@ -311,6 +333,8 @@ export const catalog: CatalogSeries[] = [
     "application": "Sofa upholstery",
     "width": "140–142 cm",
     "image": "/images/catalog/815.webp",
+    "imageWidth": 208,
+    "imageHeight": 657,
     "variants": [
       {
         "code": "815",

@@ -153,7 +153,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <div className="section-heading centered"><p className="eyebrow">Surface & color references</p><h2>Review the material direction</h2></div>
         <div className="detail-gallery">
           {product.gallery.map((image, index) => (
-            <Image key={image} src={image} alt={`${product.name} reference ${index + 1}`} width={760} height={560} sizes="(max-width: 700px) 100vw, 33vw" />
+            <Image key={image} src={image} className={image.startsWith('/images/pvc-leather-color-card-') || image.endsWith('/pvc-leather-sample-books-01.webp') ? 'swatch-reference' : undefined} alt={`${product.name} reference ${index + 1}`} width={760} height={560} sizes="(max-width: 700px) 100vw, 33vw" />
           ))}
         </div>
       </section>
