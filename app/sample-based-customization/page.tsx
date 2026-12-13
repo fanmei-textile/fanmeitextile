@@ -5,13 +5,15 @@ import Link from 'next/link'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { PageHero } from '@/components/page-hero'
 import { site, whatsappUrl } from '@/lib/site'
-import { realProductSeries } from '@/lib/real-series'
+import { getRealProductSeries, realProductSeries } from '@/lib/real-series'
 
 export const metadata: Metadata = {
   title: 'Custom PVC Upholstery Leather Sample Matching',
   description: 'Send a physical sample or front, back and side photos for PVC upholstery leather specification matching, sample development and an FOB factory quote.',
   alternates: { canonical: '/sample-based-customization' },
 }
+
+const comparisonCard = getRealProductSeries('p62')
 
 const questions = [
   { question: 'What should I send for an initial sample review?', answer: 'Send clear front, back and side or profile photos, the application, thickness, gsm if known, backing, quantity and any required function. A physical sample is recommended for closer construction matching.' },
@@ -35,7 +37,7 @@ export default function SampleBasedCustomizationPage() {
       <article><p className="eyebrow">What Fanmei evaluates</p><h2>Review the material construction</h2><dl className="detail-list"><div><dt>Surface</dt><dd>Grain, gloss, hand feel and visible finish direction</dd></div><div><dt>Embossing</dt><dd>Pattern scale and surface character</dd></div><div><dt>Construction</dt><dd>Thickness, weight, backing and material structure</dd></div><div><dt>Color</dt><dd>Reference color direction for physical sample approval</dd></div></dl></article>
     </section>
 
-    <section className="section section-tint"><div className="container specs-layout"><div className="section-copy"><p className="eyebrow">Real Fanmei color cards</p><h2>Compare verified series before custom development</h2><p>The current catalog preserves each supplied series image, confirmed color references and only the specifications supported by the product material. Unknown values remain marked for confirmation.</p><Link className="button button-dark" href="/products">View all PVC leather series</Link></div><div className="factory-feature-image"><Image src="/images/series/p62-pvc-upholstery-leather-color-card.jpg" alt="P62 real PVC upholstery leather color card for sample comparison" width={1706} height={1279} sizes="(max-width: 900px) 100vw, 50vw" /></div></div><div className="container series-link-list" aria-label="Real Fanmei series">{realProductSeries.map((series) => <Link key={series.slug} href={`/products/series/${series.slug}`}>{series.name}<span>→</span></Link>)}</div></section>
+    <section className="section section-tint"><div className="container specs-layout"><div className="section-copy"><p className="eyebrow">Real Fanmei color cards</p><h2>Compare verified series before custom development</h2><p>The current catalog preserves each supplied series image, confirmed color references and only the specifications supported by the product material. Unknown values remain marked for confirmation.</p><Link className="button button-dark" href="/products">View all PVC leather series</Link></div>{comparisonCard && <a className="sample-comparison-image" href={comparisonCard.image} aria-label="Enlarge the P62 color card"><Image src={comparisonCard.image} alt={comparisonCard.imageAlt} width={comparisonCard.imageWidth} height={comparisonCard.imageHeight} sizes="(max-width: 900px) 90vw, 380px" /></a>}</div><div className="container series-link-list" aria-label="Real Fanmei series">{realProductSeries.map((series) => <Link key={series.slug} href={`/products/series/${series.slug}`}>{series.name}<span>→</span></Link>)}</div></section>
 
     <section className="section container"><div className="section-heading centered"><p className="eyebrow">Development process</p><h2>From reference to confirmed specification</h2></div><ol className="process-steps light-process">{['Send photos and application details', 'Arrange a physical sample when needed', 'Evaluate surface, backing and construction', 'Develop and review the new sample', 'Confirm specification and FOB quotation'].map((step, index) => <li key={step}><span>{index + 1}</span><p>{step}</p></li>)}</ol></section>
 

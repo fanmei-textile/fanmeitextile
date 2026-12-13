@@ -69,7 +69,7 @@ export default function AboutPage() {
       <section className="image-strip" aria-label="Fanmei company and product samples">
         <Image src="/images/fanmei-building-exterior-01.webp" alt="Fanmei Textile building exterior" width={700} height={520} sizes="33vw" />
         <Image src="/images/fanmei-sample-exhibition-hall-01.webp" alt="Fanmei Textile sample exhibition hall" width={700} height={520} sizes="33vw" />
-        <Image src="/images/pvc-leather-sample-books-01.webp" alt="PVC leather sample books" width={700} height={520} sizes="33vw" />
+        <Image src="/images/pvc-leather-sample-books-01.webp" alt="Open PVC leather swatch books arranged on a table" width={709} height={398} sizes="(max-width: 700px) 100vw, 33vw" />
       </section>
     </main>
   )

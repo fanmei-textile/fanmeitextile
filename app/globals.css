@@ -157,8 +157,9 @@ select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(201, 150,
 .product-image { display: block; overflow: hidden; aspect-ratio: 1.38; background: #dfe5e2; }
 .product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 260ms ease; }
 .product-card:hover .product-image img { transform: scale(1.025); }
-.real-series-card .product-image { aspect-ratio: 1.05; }
-.real-series-card .product-image img { object-fit: contain; background: #d9d9d6; }
+.real-series-card .product-image { aspect-ratio: auto; height: clamp(17rem, 32vw, 23rem); background: var(--white); }
+.real-series-card .product-image img { object-fit: contain; }
+.real-series-card:hover .product-image img { transform: none; }
 .series-card-specs { margin: 18px 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
 .series-card-specs li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.76rem; line-height: 1.4; }
 .series-card-specs strong { color: var(--forest); }
@@ -260,8 +261,9 @@ select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(201, 150,
 .detail-list dd { margin: 0; color: var(--muted); line-height: 1.55; }
 .detail-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .detail-gallery img { width: 100%; aspect-ratio: 1.28; object-fit: cover; border: 1px solid var(--line); }
-.real-card-media { background: #e2e2df; }
-.real-card-media img { height: min(760px, 78vh); aspect-ratio: auto; object-fit: contain; }
+.detail-gallery .swatch-reference { object-fit: contain; background: var(--white); }
+.real-card-media { display: flex; justify-content: center; align-items: flex-start; }
+.real-card-media img { width: auto; height: auto; max-width: 100%; max-height: min(760px, 82svh); aspect-ratio: auto; object-fit: contain; background: transparent; }
 .series-variant { margin-top: 30px; }
 .series-note { margin-top: 22px; padding: 17px 19px; border-left: 3px solid var(--gold); background: var(--cream); color: var(--muted); line-height: 1.6; }
 .color-code-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 35px 0 0; padding: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); list-style: none; }
@@ -292,6 +294,8 @@ select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(201, 150,
 .image-strip { display: grid; grid-template-columns: repeat(3, 1fr); }
 .image-strip img { width: 100%; height: 360px; object-fit: cover; }
 .factory-feature-image img { width: 100%; aspect-ratio: 1.35; object-fit: cover; }
+.sample-comparison-image { display: grid; place-items: center; }
+.sample-comparison-image img { width: auto; height: auto; max-width: 100%; max-height: min(660px, 78svh); object-fit: contain; }
 .timeline { display: grid; grid-template-columns: repeat(5, 1fr); margin: 52px 0 0; padding: 0; list-style: none; }
 .timeline li { padding: 24px; border-top: 1px solid rgba(255,255,255,0.22); border-right: 1px solid rgba(255,255,255,0.13); }
 .timeline li:last-child { border-right: 0; }
@@ -477,8 +481,8 @@ select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(201, 150,
 .catalog-filters label { display: grid; gap: .3rem; }
 .catalog-filters select, .catalog-filters button, .analytics-settings button { min-height: 44px; padding: .4rem .55rem; }
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; }
-.catalog-card > a { display: block; background: #f5f2e9; }
-.catalog-card img { width: 100%; height: 340px; object-fit: contain; }
+.catalog-card > a { display: block; height: clamp(19rem, 33vw, 24rem); }
+.catalog-card img { width: 100%; height: 100%; object-fit: contain; }
 .catalog-table { overflow-x: auto; }
 .catalog-table table { width: 100%; border-collapse: collapse; text-align: left; }
 .catalog-table td, .catalog-table th { padding: .45rem .25rem; border-bottom: 1px solid #d8d5cb; }
@@ -489,6 +493,6 @@ select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(201, 150,
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 3px solid #a85f18; outline-offset: 3px; }
 @media (max-width: 760px) {
   .quick-inquiry { grid-template-columns: 1fr; gap: 1rem; }
-  .catalog-card img { height: 295px; }
   .catalog-filters label { flex: 1 1 125px; }
+  .real-card-media { padding-inline-end: 3.25rem; }
 }
