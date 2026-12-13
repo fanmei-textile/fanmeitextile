@@ -7,6 +7,7 @@ export const runtime = 'nodejs'
 export const maxDuration = 60
 
 export async function POST(request: Request) {
+  const started = performance.now()
   try {
     checkOrigin(request)
     if (!databaseConfigured()) throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable. Please contact us by WhatsApp or email.')
@@ -43,7 +44,11 @@ export async function POST(request: Request) {
     const saved = await rpc<{ id: string; duplicate: boolean }>('submit_inquiry', { p_key: key, p_hash: payloadHash, p_ip: clientHash(request), p_payload: inquiry, p_photos: photos })
     // Storage is already committed. A notification failure must never erase a lead.
     let notification = 'pending'
-    try { notification = await deliverNotification(saved.id) } catch { /* durable queue is retained */ }
+    // Return the committed ID when a slow upload leaves insufficient time for the lease.
+    if (performance.now() - started < 28000) {
+      try { notification = await deliverNotification(saved.id) }
+      catch { console.error('[Fanmei] notification deferred after save') }
+    }
     return Response.json({ id: saved.id, saved: true, duplicate: saved.duplicate, notification }, { status: saved.duplicate ? 200 : 201, headers: { 'Cache-Control': 'no-store' } })
   } catch (error) { return failure(error) }
 }

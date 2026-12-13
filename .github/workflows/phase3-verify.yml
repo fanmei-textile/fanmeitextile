@@ -1,12 +1,16 @@
 name: Phase 3 verification
 on:
   push:
-    branches: [codex/phase3-lead-conversion-catalog]
+    branches: [codex/phase3-lead-conversion-catalog, codex/phase3-netlify-preview]
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    # Exercise production metadata locally without business credentials.
+    env:
+      CONTEXT: production
+      FANMEI_ENV: production
     services:
       postgres:
         image: postgres:17
@@ -40,6 +44,7 @@ jobs:
         run: |
           pnpm exec next start > next-test.log 2>&1 &
           for i in {1..25}; do if curl -fsS http://localhost:3000/ >/dev/null; then break; fi; sleep 1; done
+          node tests/deployment-http.cjs
           npm install --prefix "$RUNNER_TEMP/fanmei-browser" --no-save playwright@1.57.0
           if command -v google-chrome >/dev/null; then
             export PLAYWRIGHT_BROWSER_CHANNEL=chrome

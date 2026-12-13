@@ -1,15 +1,33 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
-import { InquiryError, type Inquiry } from './inquiry-validation'
+import { InquiryError, type Inquiry } from './inquiry-validation.ts'
+import { canonicalHost, configError, deployment } from './deployment.ts'
 
-export function databaseConfigured() {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.INQUIRY_IP_SALT)
+// Pin the two approved REST origins without publishing project identifiers.
+const projectDigests = {
+  production: '3c7d813cca8a75dc17ebd841da7de56cd6f4e3b135b46d0a53616c19a7a4c404',
+  preview: '82b89d530bef48301bd6909affc480dde915c6fa434dd3bc01cdc3cf045afadc',
 }
 
-export async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T> {
+export function databaseConfigured() {
+  const { mode } = deployment()
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.INQUIRY_IP_SALT) {
+    if (mode === 'production') configError('incomplete production database configuration')
+    return false
+  }
+  const url = new URL(process.env.SUPABASE_URL)
+  if (url.pathname !== '/' || url.username || url.password || url.search || url.hash) configError('invalid database URL')
+  const digest = createHash('sha256').update(url.origin).digest('hex')
+  if (mode === 'development' ? digest === projectDigests.production : digest !== projectDigests[mode]) {
+    configError('database does not match deployment')
+  }
+  return true
+}
+
+export async function rpc<T>(name: string, body: Record<string, unknown>, timeout = 12000): Promise<T> {
   if (!databaseConfigured()) throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable. Please contact us by WhatsApp or email.')
-  const response = await fetch(`${process.env.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+  const response = await fetch(new URL(`/rest/v1/rpc/${name}`, process.env.SUPABASE_URL), {
     method: 'POST', headers: { 'Content-Type': 'application/json', apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` },
-    body: JSON.stringify(body), cache: 'no-store', signal: AbortSignal.timeout(12000),
+    body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(timeout),
   })
   if (!response.ok) {
     // Never expose provider responses, customer content or credentials.
@@ -22,7 +40,9 @@ export async function rpc<T>(name: string, body: Record<string, unknown>): Promi
 }
 
 export function clientHash(request: Request) {
-  if (process.env.INQUIRY_NETLIFY_IP_PROOF === 'true') {
+  const { platform, mode } = deployment()
+  if (platform === 'netlify' && mode !== 'development') {
+    if (process.env.INQUIRY_NETLIFY_IP_PROOF !== 'true') configError('missing Netlify client verification')
     const salt = process.env.INQUIRY_IP_SALT
     const bucket = request.headers.get('x-fanmei-client-bucket') || ''
     const proof = request.headers.get('x-fanmei-client-proof') || ''
@@ -38,7 +58,7 @@ export function clientHash(request: Request) {
   }
 
   // Vercel overwrites x-vercel-forwarded-for. Do not trust arbitrary forwarded headers.
-  const address = process.env.VERCEL ? request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() : 'local-test'
+  const address = mode === 'development' ? 'local-test' : request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
   if (!address || !process.env.INQUIRY_IP_SALT) throw new InquiryError(503, 'unavailable', 'Please use WhatsApp or email while online inquiries are unavailable.')
   return createHmac('sha256', process.env.INQUIRY_IP_SALT).update(address).digest('hex')
 }
@@ -53,9 +73,17 @@ export function authorizeAdmin(request: Request) {
 
 export function checkOrigin(request: Request) {
   const origin = request.headers.get('origin')
-  const allowed = new Set(['https://www.fanmeitextile.com', ...(process.env.INQUIRY_ALLOWED_ORIGINS || '').split(',').filter(Boolean)])
-  if (process.env.VERCEL_URL) allowed.add(`https://${process.env.VERCEL_URL}`)
-  if (process.env.NODE_ENV !== 'production') allowed.add('http://localhost:3000')
+  const { mode, platform } = deployment()
+  const official = 'https://' + canonicalHost
+  const allowed = new Set((process.env.INQUIRY_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean))
+  if (mode === 'production') {
+    if ([...allowed].some(value => value !== official)) configError('unexpected production origin')
+    allowed.add(official)
+  } else {
+    if (allowed.has(official)) configError('public origin configured outside production')
+    if (platform === 'vercel' && process.env.VERCEL_URL) allowed.add(`https://${process.env.VERCEL_URL}`)
+    if (mode === 'development') allowed.add('http://localhost:3000')
+  }
   if (!origin || !allowed.has(origin)) throw new InquiryError(403, 'origin_denied', 'Please submit using the website form.')
 }
 
@@ -108,25 +136,33 @@ function inquiryEmail({ id, payload }: Notification) {
   }
 }
 
+export function notificationRecipient() {
+  if (deployment().mode === 'production') return 'wt657200@gmail.com'
+  const test = process.env.INQUIRY_TEST_RECIPIENT
+  if (!test || !/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(test)) configError('missing or invalid test recipient')
+  return test
+}
+
 export async function deliverNotification(id?: string) {
   const sender = process.env.RESEND_FROM
-  if (process.env.VERCEL_ENV !== 'production' && !process.env.INQUIRY_TEST_RECIPIENT) return 'pending'
-  if (!process.env.RESEND_API_KEY || !sender || process.env.RESEND_DOMAIN_VERIFIED !== 'true') return 'pending'
-  if (/[\r\n]/.test(sender) || !/@(?:[a-z0-9-]+\.)*fanmeitextile\.com>?$/i.test(sender)) return 'pending'
+  const recipient = notificationRecipient()
+  if (!process.env.RESEND_API_KEY || !sender || process.env.RESEND_DOMAIN_VERIFIED !== 'true' ||
+      /[\r\n]/.test(sender) || !/@(?:[a-z0-9-]+\.)*fanmeitextile\.com>?$/i.test(sender)) configError('invalid mail configuration')
   // Lease/retry state is durable; concurrent retries cannot send the same queued message.
-  const job = await rpc<Notification | null>('claim_inquiry_notification', { p_id: id || null })
+  // Bound claim + up to two sends + finish to 24s of I/O on a 30s schedule.
+  const job = await rpc<Notification | null>('claim_inquiry_notification', { p_id: id || null }, 5000)
   if (!job) return 'pending'
   let sent = false
   try {
     const envelope = {
-      from: sender, to: [process.env.INQUIRY_TEST_RECIPIENT || 'wt657200@gmail.com'],
+      from: sender, to: [recipient],
       ...(job.payload.contact.includes('@') ? { reply_to: job.payload.contact } : {}),
       subject: `Fanmei inquiry ${job.id}`,
     }
     const send = (body: { text: string; html?: string }) => fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `inquiry-${job.id}` },
       body: JSON.stringify({ ...envelope, ...body }),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(7000),
     })
     const response = await send(inquiryEmail(job))
     sent = response.ok
@@ -138,7 +174,7 @@ export async function deliverNotification(id?: string) {
       sent = (await send({ text })).ok
     }
   } catch { sent = false }
-  await rpc('finish_inquiry_notification', { p_id: job.id, p_attempt: job.attempt, p_sent: sent })
+  await rpc('finish_inquiry_notification', { p_id: job.id, p_attempt: job.attempt, p_sent: sent }, 5000)
   return sent ? 'sent' : 'pending'
 }
 

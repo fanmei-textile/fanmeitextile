@@ -3,9 +3,10 @@ import type { MetadataRoute } from 'next'
 import { products } from '@/lib/products'
 import { realProductSeries } from '@/lib/real-series'
 import { site } from '@/lib/site'
+import { deployment } from '@/lib/deployment'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  if (process.env.VERCEL_ENV === 'preview') return []
+  if (deployment().mode !== 'production') return []
   const routes = ['', '/products', '/sample-based-customization', '/guides/pvc-leather-thickness-guide', '/about', '/factory', '/contact', '/rfq', '/catalog', '/guides', '/privacy']
   return [
     ...routes.map((route, index) => ({
