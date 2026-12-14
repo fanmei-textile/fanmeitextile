@@ -25,8 +25,11 @@ export function databaseConfigured() {
 
 export async function rpc<T>(name: string, body: Record<string, unknown>, timeout = 12000): Promise<T> {
   if (!databaseConfigured()) throw new InquiryError(503, 'unavailable', 'Online inquiries are temporarily unavailable. Please contact us by WhatsApp or email.')
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', apikey: key }
+  if (!key.startsWith('sb_')) headers.Authorization = 'Bearer ' + key
   const response = await fetch(new URL(`/rest/v1/rpc/${name}`, process.env.SUPABASE_URL), {
-    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` },
+    method: 'POST', headers,
     body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(timeout),
   })
   if (!response.ok) {
