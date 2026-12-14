@@ -38,7 +38,7 @@ export default function FactoryPage() {
           <p className="eyebrow">Production overview</p>
           <h2>Capacity for furniture and upholstery orders</h2>
           <p className="lead">Approximately 2,000,000 meters of monthly production capacity supports container orders and repeat purchasing programs.</p>
-          <p>Available thickness ranges from 0.6 to 2.0 mm. Reference constructions include approximately 250–260 gsm at 0.6 mm and approximately 340 gsm ±5% at 0.9 mm; other weights are confirmed against the selected construction.</p>
+          <p>Catalog thickness varies by model. Selected constructions reach 2.0 mm. Reference constructions include approximately 250–260 gsm at 0.6 mm and approximately 340 gsm ±5% at 0.9 mm; other weights are confirmed against the selected construction.</p>
           <p>Typical FCL production is approximately 7–10 days after order and specification confirmation. Standard commercial discussion is based on FOB terms.</p>
         </div>
         <div className="factory-feature-image"><Image src="/images/factory-coating-line-02.webp" alt="PVC leather coating line at Fanmei" width={960} height={720} sizes="(max-width: 900px) 100vw, 50vw" /></div>

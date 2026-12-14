@@ -1,3 +1,4 @@
+import { QuickInquiry } from '@/components/quick-inquiry'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ProductCard } from '@/components/product-card'
@@ -9,12 +10,12 @@ import { defaultWhatsAppMessage, whatsappUrl } from '@/lib/site'
 const facts = [
   ['≈2,000,000 m', 'Monthly production capacity'],
   ['140–142 cm', 'Standard width range'],
-  ['0.6–2.0 mm', 'Available thickness range'],
+  ['Up to 2.0 mm', 'Selected catalog constructions'],
   ['7–10 days', 'Typical FCL production after confirmation'],
 ]
 
 const customOptions = [
-  ['Thickness', '0.6–2.0 mm, selected for the target construction'],
+  ['Thickness', 'Select by catalog model or confirm a custom construction'],
   ['Color', 'Sample matching and production color development'],
   ['Surface', 'Texture selection and custom embossing support'],
   ['Backing', 'Knitted, woven or non-woven options for the finished application'],
@@ -166,7 +167,7 @@ export default function HomePage() {
           <Link className="button button-dark" href="/sample-based-customization">View sample matching process</Link>
         </article>
         <div className="intro-media">
-          <Image src="/images/pvc-leather-sample-books-01.webp" alt="PVC leather sample books for buyer sample matching" width={920} height={700} sizes="(max-width: 800px) 100vw, 50vw" />
+          <Image src="/images/pvc-leather-sample-books-01.webp" alt="Open PVC leather swatch books arranged on a table for sample matching" width={709} height={398} sizes="(max-width: 800px) 100vw, 50vw" />
         </div>
       </section>
 
@@ -195,6 +196,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <QuickInquiry source="/" />
     </main>
   )
 }

@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { publicPaths } from '@/lib/analytics-config'
+import { AnalyticsConsent } from '@/components/analytics-consent'
+import { InquiryEntry } from '@/components/inquiry-entry'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { WhatsAppCta } from '@/components/whatsapp-cta'
@@ -52,6 +55,7 @@ const organizationSchema = {
   url: site.url,
   email: site.email,
   telephone: site.whatsappDisplay,
+  sameAs: Object.values(site.social),
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Haining',
@@ -75,6 +79,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         {children}
         <SiteFooter />
+        <InquiryEntry paths={publicPaths} />
+        <AnalyticsConsent paths={publicPaths} />
         <WhatsAppCta />
         <script
           type="application/ld+json"

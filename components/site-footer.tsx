@@ -20,7 +20,9 @@ export function SiteFooter() {
           <h2>Company</h2>
           <Link href="/about">About Fanmei</Link>
           <Link href="/factory">Manufacturing</Link>
-          <Link href="/guides/pvc-leather-thickness-guide">Thickness Guide</Link>
+          <Link href="/guides">Buying Guides</Link>
+          <Link href="/catalog">Product Catalog</Link>
+          <Link href="/privacy">Privacy Notice</Link>
           <Link href="/contact">Contact</Link>
         </div>
         <div>
@@ -30,6 +32,8 @@ export function SiteFooter() {
             WhatsApp {site.whatsappDisplay}
           </a>
           <span>{site.location}</span>
+          <a href={site.social.facebook} rel="noreferrer" target="_blank">Facebook</a>
+          <a href={site.social.instagram} rel="noreferrer" target="_blank">Instagram</a>
         </div>
       </div>
       <div className="footer-bottom container">

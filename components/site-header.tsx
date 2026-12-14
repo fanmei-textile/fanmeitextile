@@ -5,6 +5,7 @@ const links = [
   { href: '/sample-based-customization', label: 'Sample Matching' },
   { href: '/about', label: 'About' },
   { href: '/factory', label: 'Manufacturing' },
+  { href: '/catalog', label: 'Catalog' },
   { href: '/contact', label: 'Contact' },
 ]
 

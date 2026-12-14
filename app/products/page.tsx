@@ -92,6 +92,7 @@ export default function ProductsPage() {
           <article><h3>Solvent-free Leather</h3><p>Solvent-free construction options available for requirement-based product development.</p></article>
         </div>
       </section>
+      <section className="section container"><h2>Browse by construction</h2><p>Compare model codes, thickness, weight and backing in the <Link href="/catalog">PVC sofa leather catalog</Link>.</p></section>
     </main>
   )
 }
