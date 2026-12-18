@@ -34,7 +34,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="brand" href="/" aria-label="Fanmei Textile home">
+        <Link className="brand" href="/" aria-label="FM Fanmei Textile PVC Upholstery Materials – Home">
           <span className="brand-mark">FM</span>
           <span>
             <strong>Fanmei Textile</strong>
@@ -56,7 +56,7 @@ export function SiteHeader() {
             event.currentTarget.querySelector('summary')?.focus()
           }
         }}>
-          <summary aria-label="Navigation menu">Menu</summary>
+          <summary aria-label="Menu">Menu</summary>
           <nav aria-label="Mobile navigation" onClick={() => { if (menu.current) menu.current.open = false }}>
             {links.map((link) => (
               <Link href={link.href} key={link.href}>{link.label}</Link>

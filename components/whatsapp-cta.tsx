@@ -7,7 +7,7 @@ export function WhatsAppCta() {
       href={whatsappUrl(defaultWhatsAppMessage)}
       target="_blank"
       rel="noreferrer"
-      aria-label="Chat with Fanmei Textile on WhatsApp"
+      aria-label="WA WhatsApp – Chat with Fanmei Textile"
     >
       <span aria-hidden="true">WA</span>
       <strong>WhatsApp</strong>
