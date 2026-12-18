@@ -50,15 +50,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section container intro-grid">
+      <section className="section container intro-grid sofa-story">
         <div className="section-copy">
-          <p className="eyebrow">Made for furniture production</p>
-          <h2>A direct material partner for upholstery buyers</h2>
+          <p className="eyebrow">Upholstery in context</p>
+          <h2>Smooth surfaces, woven textures</h2>
           <p className="lead">
-            Fanmei Textile manufactures PVC synthetic leather for furniture factories, upholstery producers, wholesalers and distributors.
+            On a modular sofa, smooth brown seating brings out the texture of the woven end pieces.
           </p>
           <p>
-            Buyers can start from an existing color card, a target specification or a physical sample. We align the surface, thickness, backing and construction before production.
+            For a similar pairing, send Fanmei a fabric swatch. We can help you select a PVC leather grain, color and finish to complement it.
           </p>
           <div className="inline-actions">
             <Link className="text-link" href="/about">About the manufacturer <span>→</span></Link>
@@ -67,13 +67,12 @@ export default function HomePage() {
         </div>
         <div className="intro-media">
           <Image
-            src="/images/fanmei-company-building-sign-02.webp"
-            alt="Haining Fanmei Textile company building and sign"
-            width={920}
-            height={700}
+            src="/images/modular-sofa-textures.jpg"
+            alt="Modular sofa with smooth brown seats, textured end pieces and sample books"
+            width={1707}
+            height={1280}
             sizes="(max-width: 800px) 100vw, 50vw"
           />
-          <div className="media-note"><strong>Factory direct</strong><span>Haining, Zhejiang, China</span></div>
         </div>
       </section>
 
@@ -144,15 +143,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section container detail-grid">
-        <article>
-          <p className="eyebrow">Sample-based development</p>
-          <h2>Start from the material already approved by your market</h2>
-          <p>Send front, back and side photos for initial review, then provide a physical sample when the surface, embossing, color, thickness, weight and backing need closer evaluation.</p>
+      <section className="section container intro-grid sample-story">
+        <article className="section-copy">
+          <p className="eyebrow">Sample matching</p>
+          <h2>Start with a swatch</h2>
+          <p>Photograph the face, backing and edge of your sample. For a closer match, send a physical piece so we can compare grain, thickness and color.</p>
           <Link className="button button-dark" href="/sample-based-customization">View sample matching process</Link>
         </article>
         <div className="intro-media">
-          <Image src="/images/pvc-leather-sample-books-01.webp" alt="Open PVC leather swatch books arranged on a table for sample matching" width={709} height={398} sizes="(max-width: 800px) 100vw, 50vw" />
+          <Image src="/images/upholstery-sample-display.jpg" alt="Hanging upholstery samples in warm greys and natural tones" width={1280} height={1707} sizes="(max-width: 800px) 100vw, 50vw" />
         </div>
       </section>
 
