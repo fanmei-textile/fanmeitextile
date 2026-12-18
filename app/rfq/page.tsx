@@ -5,9 +5,9 @@ import { analyticsPath } from '@/lib/analytics-config'
 import { RfqForm, type InquiryKind } from '@/components/rfq-form'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Request a PVC Leather Quote',
+  title: 'Request a Leather or Fabric Quote',
   description:
-    'Submit an RFQ for PVC sofa leather or upholstery leather. Include thickness, quantity, application, color, texture and backing requirements.',
+    'Submit an RFQ for PVC sofa leather or woven upholstery fabric. Include thickness, quantity, application, color, texture and backing requirements.',
   alternates: { canonical: '/rfq' },
 })
 
@@ -20,7 +20,7 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
       <section className="contact-hero rfq-hero">
         <div className="container">
           <p className="eyebrow light">Request for quotation</p>
-          <h1>Request a Factory Quote for PVC Leather</h1>
+          <h1>Request a Factory Quote for Leather or Fabric</h1>
           <p>Submit your requirements for a quote, swatches or sample matching.</p>
         </div>
       </section>

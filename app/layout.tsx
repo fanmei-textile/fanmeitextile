@@ -11,11 +11,11 @@ import { site } from '@/lib/site'
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'PVC Synthetic Leather Manufacturer | Fanmei Textile',
+    default: 'PVC Leather Manufacturer & Upholstery Fabrics | Fanmei Textile',
     template: '%s | Fanmei Textile',
   },
   description:
-    'Factory-direct PVC synthetic leather for sofas, chairs, hotel furniture and upholstery. Custom thickness, color, texture and backing from Haining, China.',
+    'Source PVC upholstery leather and heavyweight woven sofa fabrics from Fanmei Textile in Haining, China. Compare color cards and request samples or a bulk quote.',
   keywords: [
     'PVC synthetic leather',
     'PVC leather manufacturer',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'PVC Synthetic Leather Manufacturer | Fanmei Textile',
+    title: 'PVC Leather Manufacturer & Upholstery Fabrics | Fanmei Textile',
     description: site.description,
     url: site.url,
     siteName: site.name,
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PVC Synthetic Leather Manufacturer | Fanmei Textile',
+    title: 'PVC Leather Manufacturer & Upholstery Fabrics | Fanmei Textile',
     description: site.description,
     images: ['/images/pvc-leather-color-rolls-01.webp'],
   },

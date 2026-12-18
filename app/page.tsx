@@ -34,7 +34,7 @@ export default function HomePage() {
         <div className="home-hero-content">
           <p className="eyebrow">Factory direct · Haining, China</p>
           <h1>PVC leather for <em>upholstery</em></h1>
-          <p className="hero-lead">We manufacture synthetic leather for furniture makers and wholesalers. Explore our color cards or send a sample for matching.</p>
+          <p className="hero-lead">We supply PVC leather and heavyweight woven sofa fabrics to furniture makers and wholesalers. Compare colors or request a sample.</p>
           <div className="material-links">
             <Link className="button button-dark" href="/catalog">Explore catalog</Link>
             <Link className="text-link" href="/rfq">Request a quote <span>→</span></Link>
@@ -62,7 +62,7 @@ export default function HomePage() {
           </p>
           <div className="inline-actions">
             <Link className="text-link" href="/about">About the manufacturer <span>→</span></Link>
-            <Link className="text-link" href="/factory">See manufacturing <span>→</span></Link>
+            <Link className="text-link" href="/products#woven-fabrics">Explore woven fabrics <span>→</span></Link>
           </div>
         </div>
         <div className="intro-media">

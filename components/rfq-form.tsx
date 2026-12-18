@@ -126,6 +126,7 @@ export function RfqForm({ defaultProduct = '', source = '', defaultKind = 'quote
           <label>Request type <select name="kind" value={kind} onChange={e => setKind(e.target.value as InquiryKind)}>{Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>Product (optional) <select name="product" defaultValue={defaultProduct}>
             <option value="">Help me choose</option>
+            <option value="5# Woven Sofa Fabric">5# Woven Sofa Fabric</option>
             {[...products, ...realProductSeries].map(p => <option key={p.slug} value={p.name}>{p.name}</option>)}
             {realProductSeries.flatMap(p => p.variants || []).map(v => <option key={v.name} value={v.name}>{v.name}</option>)}
           </select></label>
