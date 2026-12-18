@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/metadata'
 import { QuickInquiry, inquiryLink } from '@/components/quick-inquiry'
 import { catalog, catalogPdf } from '@/lib/catalog-data'
 import type { Metadata } from 'next'
@@ -19,12 +20,11 @@ export function generateStaticParams() { return realProductSeries.map(({ slug })
 export async function generateMetadata({ params }: SeriesPageProps): Promise<Metadata> {
   const series = getRealProductSeries((await params).slug)
   if (!series) return {}
-  return {
+  return pageMetadata({
     title: `${series.name} Color Card${hasPublishedSpecifications(series) ? ' & Specifications' : ''}`,
     description: `${series.summary} ${hasPublishedSpecifications(series) ? 'Compare the published specifications and request a swatch.' : 'View the color card and ask for a swatch and construction details.'}`,
     alternates: { canonical: `/products/series/${series.slug}` },
-    openGraph: { title: `${series.name} | Fanmei Textile`, description: series.summary, images: [{ url: series.image }] },
-  }
+  }, series.image)
 }
 
 export default async function RealSeriesPage({ params }: SeriesPageProps) {
@@ -74,7 +74,7 @@ export default async function RealSeriesPage({ params }: SeriesPageProps) {
       <article><p className="eyebrow">Buyer use</p><h2>Confirm against your application</h2><ul className="check-list dark-checks"><li>Sofa and recliner upholstery</li><li>Chair and furniture upholstery</li><li>Furniture material distribution</li><li>Sample-based specification matching</li></ul><p>Application suitability, optional functions and final construction are confirmed through samples and the buyer’s stated requirement.</p><Link className="text-link" href="/sample-based-customization">See sample-based development <span>→</span></Link><p><Link className="text-link" href="/products/pvc-sofa-leather">Compare PVC sofa leather applications</Link></p></article>
     </div></section>
 
-    {series.colorCodes.length ? <section className="section container"><div className="section-heading centered"><p className="eyebrow">Confirmed references</p><h2>{series.colorCodes.length} color codes shown in the real card</h2><p>Use the series code when requesting a physical swatch. Screen color can differ from the actual material.</p></div><ul className="color-code-grid" aria-label={`${series.name} color references`}>{series.colorCodes.map((code) => <li key={code}>{code}</li>)}</ul></section> : null}
+    {series.colorCodes.length ? <section className="section container"><div className="section-heading centered"><p className="eyebrow">Confirmed references</p><h2>{series.colorCodes.length} color references</h2><p>Use the series code when requesting a physical swatch. Screen color can differ from the actual material.</p>{series.referencePhoto && <a className="text-link" href={series.referencePhoto}>View additional reference photo →</a>}</div><ul className="color-code-grid" aria-label={`${series.name} color references`}>{series.colorCodes.map((code) => <li key={code}>{code}</li>)}</ul></section> : null}
 
     <section className="quote-band"><div className="container quote-band-inner"><div><p className="eyebrow light">Request this real series</p><h2>Confirm a color, sample and FOB quotation</h2><p>Include the series name, application, color reference, specification and estimated quantity.</p></div><div className="quote-band-actions"><Link className="button button-gold" href={inquiryLink(source, series.name, 'swatches')}>Request Swatches</Link><Link className="button button-ghost" href={inquiryLink(source, series.name)}>Get FOB Quote</Link></div></div></section>
     <QuickInquiry source={source} product={series.name} />

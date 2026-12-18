@@ -17,6 +17,8 @@ async function verify() {
   const host = preview ? 'deploy-preview-4--test.netlify.app' : www
   const page = await read(host)
   assert.equal(page.status, 200)
+  assert.equal(page['x-content-type-options'], 'nosniff')
+  assert.equal((await read(host, '/api/admin/retry-notifications')).status, 401)
   assert.equal(page.location, undefined)
   assert.equal(page['x-robots-tag'], preview ? 'noindex, nofollow' : undefined)
   const robots = await read(host, '/robots.txt')
@@ -32,6 +34,12 @@ async function verify() {
     assert.equal((await read(www)).status, 503)
     assert.equal((await read('test.vercel.app'))['x-robots-tag'], 'noindex, nofollow')
   } else {
+    for (const url of urls) {
+      const result = await read(www, new URL(url).pathname)
+      assert.equal(result.status, 200, url)
+      assert.doesNotMatch(result['x-robots-tag'] || '', /noindex/i, url)
+      assert.doesNotMatch(result.body, /<meta[^>]+name="robots"[^>]+noindex/i, url)
+    }
     for (const alias of ['fanmeitextile.com', 'test.netlify.app', 'test.vercel.app']) {
       const result = await read(alias)
       assert.equal(result.status, 308)

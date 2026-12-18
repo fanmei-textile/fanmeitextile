@@ -27,16 +27,34 @@ async function main() {
         const response = await page.goto(base + url.pathname)
         assert.equal(response.status(), 200, url.pathname)
         assert.equal(new URL(await page.locator('link[rel=canonical]').getAttribute('href')).href, url.href)
+        assert.equal(new URL(await page.locator('meta[property="og:url"]').getAttribute('content')).href, url.href)
         assert.equal(await page.locator('main h1').count(), 1, url.pathname)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'Horizontal overflow at ' + url.pathname)
         for (const href of await page.locator('a[href^="/"]').evaluateAll(a => a.map(el => el.getAttribute('href')))) {
           links.add(new URL(href, base).pathname)
         }
       }
+      if (viewport.width < 500) {
+        const menu = page.locator('.mobile-menu summary')
+        await menu.click()
+        await page.keyboard.press('Escape')
+        assert.equal(await page.locator('.mobile-menu').evaluate(el => el.open), false)
+        await menu.click()
+        await page.locator('.mobile-menu a[href="/contact"]').click()
+        await page.waitForURL('**/contact')
+        assert.equal(await page.locator('.mobile-menu').evaluate(el => el.open), false)
+      }
       const results = await Promise.all([...links].map(async href => [href, (await fetch(base + href, { method: 'HEAD' })).status]))
       assert.deepEqual(results.filter(([, status]) => status >= 400), [], 'Broken internal links')
       await page.goto(base + '/catalog')
       assert.equal(await page.locator('.catalog-card').count(), 12)
+      const cards = page.locator('.catalog-card img')
+      assert.equal(await cards.count(), 12)
+      for (const card of await cards.all()) {
+        await card.scrollIntoViewIfNeeded()
+        await card.evaluate(img => img.decode())
+        assert.ok(await card.evaluate(img => img.naturalWidth > 0))
+      }
       const openForm = page.getByRole('link', { name:'Open inquiry form' })
       assert.match(await openForm.getAttribute('href'), /^\/rfq\?/)
       await openForm.click()

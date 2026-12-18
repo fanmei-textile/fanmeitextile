@@ -1,14 +1,15 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CatalogBrowser } from '@/components/catalog-browser'
 import { QuickInquiry, inquiryLink } from '@/components/quick-inquiry'
 import { catalogPdf } from '@/lib/catalog-data'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'PVC Sofa Leather Catalog, Color Cards & Specifications',
   description: 'Compare Fanmei PVC sofa leather color cards by model, thickness, weight and backing. Download the PDF or request a swatch and bulk quote.',
   alternates: { canonical: '/catalog' },
-}
+})
 
 export default function CatalogPage() {
   return <main id="main-content">

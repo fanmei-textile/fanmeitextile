@@ -1,3 +1,6 @@
+import Image from 'next/image'
+import { inquiryLink } from '@/components/quick-inquiry'
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/breadcrumbs'
@@ -8,12 +11,12 @@ import { products } from '@/lib/products'
 import { realProductSeries } from '@/lib/real-series'
 import { factorySpecifications } from '@/lib/specifications'
 
-export const metadata: Metadata = {
-  title: 'PVC Sofa & Upholstery Leather Product Range',
+export const metadata: Metadata = pageMetadata({
+  title: 'PVC Leather & Woven Sofa Fabric',
   description:
-    'Compare Fanmei PVC sofa leather, upholstery leather, chair leather, furniture leather and custom PVC leather series for manufacturing and distribution.',
+    'Compare PVC leather and woven sofa fabrics for furniture production. View original color cards and request physical swatches.',
   alternates: { canonical: '/products' },
-}
+})
 
 const constructionRows = [
   ['Width', factorySpecifications.width],
@@ -30,8 +33,8 @@ export default function ProductsPage() {
   return (
     <main id="main-content">
       <PageHero
-        eyebrow="PVC leather product range"
-        title="PVC Upholstery Leather for Sofa & Furniture Production"
+        eyebrow="Furniture materials"
+        title="PVC Leather & Woven Sofa Fabrics"
         description="Choose by application, then confirm thickness, texture, color, backing and performance through sample matching."
         image="/images/showroom-color-collection-wide-01.webp"
         imageAlt="Fanmei PVC leather color collection for furniture upholstery"
@@ -41,10 +44,31 @@ export default function ProductsPage() {
       <div className="container"><Breadcrumbs items={[{ label: 'Products' }]} /></div>
 
       <div className="container hero-actions">
+        <Link className="text-link" href="#woven-fabrics">Woven fabric 5#</Link>
         <Link className="text-link" href="#product-applications">Shop by furniture application</Link>
         <Link className="text-link" href="#series-color-cards">Browse series and color cards</Link>
         <Link className="text-link" href="#production-parameters">Check factory supply parameters</Link>
       </div>
+
+      <section className="section container intro-grid" id="woven-fabrics">
+        <div className="section-copy">
+          <p className="eyebrow">Woven upholstery · 5#</p>
+          <h2>Heavyweight sofa fabric</h2>
+          <p>Compare cool greys, warm earth tones and deep neutrals in this textured weave. Request a physical swatch to check the color against your furniture in natural light.</p>
+          <div className="hero-actions">
+            <Link className="button button-dark" href={inquiryLink('/products', '5# Woven Sofa Fabric', 'swatches')}>Request fabric swatches</Link>
+          </div>
+        </div>
+        <a className="woven-sheet" href="/images/fanmei-woven-5.jpg" aria-label="Open original 5# woven sofa fabric color card">
+          <div className="woven-label">
+            <div><i>Fan Mei</i><small>Haining Fanmei Textile Technology Co., Ltd.</small></div>
+            <div><b>Model</b> 5#<br/><b>Width</b> 145 cm<br/><b>Weight</b> 300 ± 5 gsm</div>
+          </div>
+          <div className="woven-photo">
+            <Image src="/images/fanmei-woven-5.jpg" unoptimized width={1280} height={1707} alt="Original Fanmei 5# woven upholstery swatches from grey and ivory to olive, rust and black" />
+          </div>
+        </a>
+      </section>
 
       <section className="section container" id="product-applications">
         <div className="section-heading split-heading">

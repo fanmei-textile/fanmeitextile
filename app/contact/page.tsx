@@ -1,15 +1,16 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { RfqForm } from '@/components/rfq-form'
 import { defaultWhatsAppMessage, site, whatsappUrl } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Contact Our PVC Leather Factory',
   description:
     'Contact Fanmei Textile in Haining, China for PVC sofa leather, upholstery leather samples, specification matching and container order quotations.',
   alternates: { canonical: '/contact' },
-}
+})
 
 export default function ContactPage() {
   return (

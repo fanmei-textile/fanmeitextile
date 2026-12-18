@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/vercel-readiness-1218": false,
       "codex/phase3-service-qa": false
     }
   }

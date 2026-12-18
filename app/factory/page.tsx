@@ -1,15 +1,16 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { PageHero } from '@/components/page-hero'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'PVC Leather Manufacturing & Custom Production',
   description:
     'See Fanmei PVC leather production equipment, roll processing, sample matching and custom manufacturing capability for furniture upholstery orders.',
   alternates: { canonical: '/factory' },
-}
+})
 
 const steps = [
   ['Requirement review', 'Confirm application, thickness, surface, backing, quantity and target performance.'],

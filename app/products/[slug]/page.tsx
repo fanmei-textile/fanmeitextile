@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/metadata'
 import { QuickInquiry, inquiryLink } from '@/components/quick-inquiry'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -26,16 +27,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const { slug } = await params
   const product = getProduct(slug)
   if (!product) return {}
-  return {
+  return pageMetadata({
     title: product.seoTitle,
     description: product.metaDescription,
     alternates: { canonical: `/products/${product.slug}` },
-    openGraph: {
-      title: `${product.name} Manufacturer | Fanmei Textile`,
-      description: product.summary,
-      images: [{ url: product.image }],
-    },
-  }
+  }, product.image)
 }
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {

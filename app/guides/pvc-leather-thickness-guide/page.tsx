@@ -1,13 +1,14 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { site, whatsappUrl } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'PVC Leather Thickness Guide for Sofa Upholstery',
   description: 'Compare practical PVC leather thickness ranges for sofa and furniture upholstery, then confirm weight, backing and construction with a factory sample.',
   alternates: { canonical: '/guides/pvc-leather-thickness-guide' },
-}
+})
 
 const ranges = [
   ['0.6 mm', 'A lighter, economical direction for suitable furniture and upholstery applications. Known reference: approximately 250–260 gsm.'],
