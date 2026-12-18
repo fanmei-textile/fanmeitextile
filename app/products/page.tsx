@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/breadcrumbs'
@@ -8,12 +9,12 @@ import { products } from '@/lib/products'
 import { realProductSeries } from '@/lib/real-series'
 import { factorySpecifications } from '@/lib/specifications'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'PVC Sofa & Upholstery Leather Product Range',
   description:
     'Compare Fanmei PVC sofa leather, upholstery leather, chair leather, furniture leather and custom PVC leather series for manufacturing and distribution.',
   alternates: { canonical: '/products' },
-}
+})
 
 const constructionRows = [
   ['Width', factorySpecifications.width],

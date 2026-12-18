@@ -1,15 +1,16 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { PageHero } from '@/components/page-hero'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'About Our PVC Leather Factory',
   description:
     'Learn how Haining Fanmei Textile Technology Co., Ltd. supports furniture manufacturers and upholstery buyers with factory-direct PVC synthetic leather.',
   alternates: { canonical: '/about' },
-}
+})
 
 export default function AboutPage() {
   return (

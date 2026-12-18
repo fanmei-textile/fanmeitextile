@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/metadata'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -10,7 +11,7 @@ export function generateStaticParams() { return buyingGuides.map(({ slug }) => (
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const item = buyingGuides.find(guide => guide.slug === slug)
-  return item ? { title: item.title, description: item.description, alternates: { canonical: '/guides/' + slug } } : {}
+  return item ? pageMetadata({ title: item.title, description: item.description, alternates: { canonical: '/guides/' + slug } }) : {}
 }
 export default async function Guide({ params }: PageProps) {
   const { slug } = await params

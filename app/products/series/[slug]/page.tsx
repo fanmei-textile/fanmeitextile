@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/metadata'
 import { QuickInquiry, inquiryLink } from '@/components/quick-inquiry'
 import { catalog, catalogPdf } from '@/lib/catalog-data'
 import type { Metadata } from 'next'
@@ -19,12 +20,11 @@ export function generateStaticParams() { return realProductSeries.map(({ slug })
 export async function generateMetadata({ params }: SeriesPageProps): Promise<Metadata> {
   const series = getRealProductSeries((await params).slug)
   if (!series) return {}
-  return {
+  return pageMetadata({
     title: `${series.name} Color Card${hasPublishedSpecifications(series) ? ' & Specifications' : ''}`,
     description: `${series.summary} ${hasPublishedSpecifications(series) ? 'Compare the published specifications and request a swatch.' : 'View the color card and ask for a swatch and construction details.'}`,
     alternates: { canonical: `/products/series/${series.slug}` },
-    openGraph: { title: `${series.name} | Fanmei Textile`, description: series.summary, images: [{ url: series.image }] },
-  }
+  }, series.image)
 }
 
 export default async function RealSeriesPage({ params }: SeriesPageProps) {

@@ -33,11 +33,15 @@ export function RfqForm({ defaultProduct = '', source = '', defaultKind = 'quote
 
   useEffect(() => {
     if (!siteKey) return
+    const unavailable = () => {
+      setToken('')
+      setError('Security check unavailable. Please reload the page or use WhatsApp or email below.')
+    }
     const render = () => {
       if (!widget.current || widgetId.current !== null || !challenge()) return
       widgetId.current = challenge()!.render(widget.current, {
-        sitekey: siteKey, action: 'inquiry', callback: setToken, 'response-field': false,
-        'expired-callback': () => setToken(''), 'error-callback': () => setToken(''),
+        sitekey: siteKey, action: 'inquiry', size: 'flexible', callback: (value: string) => { setToken(value); setError('') }, 'response-field': false,
+        'expired-callback': () => setToken(''), 'error-callback': unavailable,
       })
     }
     let script = document.querySelector<HTMLScriptElement>('script[data-fanmei-turnstile]')
@@ -46,12 +50,14 @@ export function RfqForm({ defaultProduct = '', source = '', defaultKind = 'quote
       script.dataset.fanmeiTurnstile = 'true'
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
       script.async = true
-      document.head.append(script)
     }
     script.addEventListener('load', render)
+    script.addEventListener('error', unavailable)
+    if (!script.isConnected) document.head.append(script)
     render()
     return () => {
       script.removeEventListener('load', render)
+      script.removeEventListener('error', unavailable)
       if (widgetId.current !== null) challenge()?.remove(widgetId.current)
       widgetId.current = null
     }
@@ -88,7 +94,7 @@ export function RfqForm({ defaultProduct = '', source = '', defaultKind = 'quote
     pending.current = true
     setBusy(true)
     try {
-      const response = await fetch('/api/inquiries', { method: 'POST', headers: { 'Idempotency-Key': key.current }, body: data })
+      const response = await fetch('/api/inquiries', { method: 'POST', headers: { 'Idempotency-Key': key.current }, body: data, signal: AbortSignal.timeout(65000) })
       const result = await response.json()
       if (!response.ok || result.saved !== true || typeof result.id !== 'string') throw new Error(result.message || 'We could not confirm your inquiry. Please try again.')
       setStatus(result.id)
@@ -110,7 +116,7 @@ export function RfqForm({ defaultProduct = '', source = '', defaultKind = 'quote
 
   return <>
     {status ? <div className="rfq-form" role="status"><h2>Inquiry received</h2><p>Your reference is <strong>{status}</strong>. Keep this number for follow-up.</p></div> :
-    <form className="rfq-form" onSubmit={submit}
+    <form className="rfq-form" method="post" action="/api/inquiries" encType="multipart/form-data" onSubmit={submit}
       onFocus={() => { if (!started.current) { started.current = true; report('rfq_start') } }}>
       <div className="form-intro"><h2>Tell us what you need</h2><p>For quotes, swatches and sample matching.</p></div>
       <fieldset disabled={busy} className="inquiry-fields">

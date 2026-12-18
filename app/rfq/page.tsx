@@ -1,14 +1,15 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { analyticsPath } from '@/lib/analytics-config'
 import { RfqForm, type InquiryKind } from '@/components/rfq-form'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Request a PVC Leather Quote',
   description:
     'Submit an RFQ for PVC sofa leather or upholstery leather. Include thickness, quantity, application, color, texture and backing requirements.',
   alternates: { canonical: '/rfq' },
-}
+})
 
 type RfqPageProps = { searchParams: Promise<{ product?: string; source?: string; kind?: InquiryKind }> }
 

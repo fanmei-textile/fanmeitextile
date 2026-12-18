@@ -17,6 +17,8 @@ async function verify() {
   const host = preview ? 'deploy-preview-4--test.netlify.app' : www
   const page = await read(host)
   assert.equal(page.status, 200)
+  assert.equal(page['x-content-type-options'], 'nosniff')
+  assert.equal((await read(host, '/api/admin/retry-notifications')).status, 401)
   assert.equal(page.location, undefined)
   assert.equal(page['x-robots-tag'], preview ? 'noindex, nofollow' : undefined)
   const robots = await read(host, '/robots.txt')
