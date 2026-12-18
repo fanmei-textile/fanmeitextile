@@ -34,7 +34,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="brand" href="/" aria-label="FM Fanmei Textile PVC Upholstery Materials – Home">
+        <Link className="brand" href="/">
           <span className="brand-mark">FM</span>
           <span>
             <strong>Fanmei Textile</strong>
