@@ -12,9 +12,9 @@ import { realProductSeries } from '@/lib/real-series'
 import { factorySpecifications } from '@/lib/specifications'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'PVC Leather & Woven Sofa Fabric',
+  title: 'PVC Leather & Woven Sofa Fabric Supplier',
   description:
-    'Compare PVC leather and woven sofa fabrics for furniture production. View original color cards and request physical swatches.',
+    'Compare PVC leather color cards and 5# woven upholstery fabric (300 ± 5 gsm, 145 cm wide). Request sofa fabric samples for bulk furniture orders.',
   alternates: { canonical: '/products' },
 })
 
@@ -53,7 +53,7 @@ export default function ProductsPage() {
       <section className="section container intro-grid" id="woven-fabrics">
         <div className="section-copy">
           <p className="eyebrow">Woven upholstery · 5#</p>
-          <h2>Heavyweight sofa fabric</h2>
+          <h2>Heavyweight woven sofa fabric for upholstery</h2>
           <p>Compare cool greys, warm earth tones and deep neutrals in this textured weave. Request a physical swatch to check the color against your furniture in natural light.</p>
           <div className="hero-actions">
             <Link className="button button-dark" href={inquiryLink('/products', '5# Woven Sofa Fabric', 'swatches')}>Request fabric swatches</Link>

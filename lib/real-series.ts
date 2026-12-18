@@ -80,6 +80,14 @@ const existingSeries: RealProductSeries[] = [
   },
 ]
 
+function sourcingSummary(item: (typeof catalog)[number]) {
+  const options = item.variants.map(v => v.code + ' (' + formatThickness(v) + ')').join(', ')
+  if (item.slug === '9001-4001') return '9001 fine-grain PVC sofa leather has fleece backing. Confirm 4001 specifications separately before ordering.'
+  if (item.slug === 'y006') return 'Compare Y006 PVC sofa leather thickness options. ' + options + '. Check the swatch for grain and color.'
+  const detail = item.backing ? item.backing + ' backing' : item.grain.toLowerCase()
+  return 'PVC sofa leather with ' + detail + '. ' + options + '.'
+}
+
 export const realProductSeries: RealProductSeries[] = [
   ...existingSeries.map(series => {
     const record = catalog.find(item => item.slug === series.slug)
@@ -91,7 +99,7 @@ export const realProductSeries: RealProductSeries[] = [
       imageWidth: record.imageWidth,
       imageHeight: record.imageHeight,
       imageAlt: record.series + ' color card from the Fanmei PVC sofa fabric catalog',
-      summary: series.image === record.image ? series.summary : 'Fanmei PVC sofa fabric catalog · Page ' + record.page,
+      summary: sourcingSummary(record),
       variants: record.variants.map(variant => ({ name: variant.code, specifications: [
         { label: 'Thickness', value: formatThickness(variant) },
         { label: 'Weight', value: [variant.gsm + ' gsm', variant.tolerance].filter(Boolean).join(' ') },
@@ -108,7 +116,7 @@ export const realProductSeries: RealProductSeries[] = [
     imageWidth: item.imageWidth,
     imageHeight: item.imageHeight,
     imageAlt: item.series + ' original Fanmei sofa upholstery color card',
-    summary: 'Compare the ' + item.series + ' constructions listed in the Fanmei PVC sofa fabric catalog.',
+    summary: sourcingSummary(item),
     surface: item.grain + '.',
     colorCodes: [],
     specifications: [],

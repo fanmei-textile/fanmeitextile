@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: SeriesPageProps): Promise<Met
   const series = getRealProductSeries((await params).slug)
   if (!series) return {}
   return pageMetadata({
-    title: `${series.name} Color Card${hasPublishedSpecifications(series) ? ' & Specifications' : ''}`,
-    description: `${series.summary} ${hasPublishedSpecifications(series) ? 'Compare the published specifications and request a swatch.' : 'View the color card and ask for a swatch and construction details.'}`,
+    title: series.name.replace(' Series', '') + ' Color Card',
+    description: series.summary + ' Request a swatch and bulk quote.',
     alternates: { canonical: `/products/series/${series.slug}` },
   }, series.image)
 }
