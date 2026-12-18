@@ -16,6 +16,10 @@ async function main() {
           overflow: document.documentElement.scrollWidth - innerWidth,
           header: document.querySelector('.header-inner').offsetHeight,
         }))
+        if (path === '/' && width <= 760) {
+          const hero = await page.locator('.home-hero-content').boundingBox()
+          assert.ok(hero.width >= width - 2, 'Mobile introduction should fill the available width')
+        }
         if (m.overflow > 2 || m.header > 95) issues.push({ path, width, ...m })
       }
     }

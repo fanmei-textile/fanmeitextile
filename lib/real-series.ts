@@ -6,6 +6,7 @@ export type SeriesVariant = { name: string; specifications: SeriesSpecification[
 export type RealProductSeries = {
   slug: string
   name: string
+  referencePhoto?: string
   image: string
   imageWidth: number
   imageHeight: number
@@ -85,6 +86,12 @@ export const realProductSeries: RealProductSeries[] = [
     if (!record) return { ...series, specificationNote: 'Confirm thickness, weight, width and backing for this construction.' }
     return {
       ...series,
+      referencePhoto: series.image !== record.image ? series.image : undefined,
+      image: record.image,
+      imageWidth: record.imageWidth,
+      imageHeight: record.imageHeight,
+      imageAlt: record.series + ' color card from the Fanmei PVC sofa fabric catalog',
+      summary: series.image === record.image ? series.summary : 'Fanmei PVC sofa fabric catalog · Page ' + record.page,
       variants: record.variants.map(variant => ({ name: variant.code, specifications: [
         { label: 'Thickness', value: formatThickness(variant) },
         { label: 'Weight', value: [variant.gsm + ' gsm', variant.tolerance].filter(Boolean).join(' ') },

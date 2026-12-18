@@ -5,7 +5,6 @@ import { ProductCard } from '@/components/product-card'
 import { RealSeriesCard } from '@/components/real-series-card'
 import { products } from '@/lib/products'
 import { realProductSeries } from '@/lib/real-series'
-import { defaultWhatsAppMessage, whatsappUrl } from '@/lib/site'
 
 const facts = [
   ['≈2,000,000 m', 'Monthly production capacity'],
@@ -27,33 +26,19 @@ export default function HomePage() {
   return (
     <main id="main-content">
       <section className="home-hero">
-        <Image
-          src="/images/pvc-leather-color-rolls-01.webp"
-          alt="PVC synthetic leather rolls in multiple upholstery colors"
-          fill
-          priority
-          loading="eager"
-          sizes="100vw"
-          className="home-hero-image"
-        />
-        <div className="home-hero-overlay" />
-        <div className="container home-hero-content">
-          <p className="eyebrow light">Factory direct · Haining, China</p>
-          <h1>PVC Synthetic Leather Manufacturer for Furniture & Upholstery</h1>
-          <p className="hero-lead">
-            Factory-direct PVC sofa and upholstery leather for sofa factories, furniture manufacturers and wholesalers. Compare color cards, request swatches and discuss bulk supply with Fanmei.
-          </p>
-          <div className="hero-actions">
-            <Link className="button button-gold" href="/rfq">Get Factory FOB Quote</Link>
-            <a className="button button-ghost" href={whatsappUrl(defaultWhatsAppMessage)} target="_blank" rel="noreferrer">
-              Chat on WhatsApp
-            </a>
+        <div className="material-photo">
+          <Image src="/images/pvc-leather-closeup-premium-texture-01.webp"
+            alt="Close view of the grain on folded ivory, brown and tan PVC leather"
+            fill priority loading="eager" sizes="(max-width: 760px) 100vw, 50vw" />
+        </div>
+        <div className="home-hero-content">
+          <p className="eyebrow">Factory direct · Haining, China</p>
+          <h1>PVC leather for <em>upholstery</em></h1>
+          <p className="hero-lead">We manufacture synthetic leather for furniture makers and wholesalers. Explore our color cards or send a sample for matching.</p>
+          <div className="material-links">
+            <Link className="button button-dark" href="/catalog">Explore catalog</Link>
+            <Link className="text-link" href="/rfq">Request a quote <span>→</span></Link>
           </div>
-          <ul className="hero-proof" aria-label="Production capabilities">
-            <li>MOQ usually 800–1,000 m / color</li>
-            <li>OEM / sample matching</li>
-            <li>Furniture-focused production</li>
-          </ul>
         </div>
       </section>
 
@@ -95,11 +80,11 @@ export default function HomePage() {
       <section className="section section-tint">
         <div className="container">
           <div className="section-heading split-heading">
-            <div><p className="eyebrow">Factory product range</p><h2>Real PVC leather color series</h2></div>
-            <p>Browse original Fanmei color cards with confirmed series references and verified specifications. Request a physical sample before bulk confirmation.</p>
+            <div><p className="eyebrow">Factory product range</p><h2>Selected color cards</h2></div>
+            <p>Select a series to compare specifications and request a swatch. Check the color and grain in your own light before placing a bulk order.</p>
           </div>
-          <div className="product-grid">{realProductSeries.slice(0, 6).map((series) => <RealSeriesCard series={series} key={series.slug} />)}</div>
-          <div className="section-cta"><Link className="button button-dark" href="/products">View all real color series</Link></div>
+          <div className="product-grid">{realProductSeries.slice(0, 3).map((series) => <RealSeriesCard series={series} key={series.slug} />)}</div>
+          <div className="section-cta"><Link className="button button-dark" href="/products">View all series</Link></div>
         </div>
       </section>
 
