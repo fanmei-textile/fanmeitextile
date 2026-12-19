@@ -1,3 +1,4 @@
+import { markets, languages } from '@/lib/markets'
 import Image from 'next/image'
 import { inquiryLink } from '@/components/quick-inquiry'
 import { pageMetadata } from '@/lib/metadata'
@@ -44,6 +45,7 @@ export default function ProductsPage() {
       <div className="container"><Breadcrumbs items={[{ label: 'Products' }]} /></div>
 
       <div className="container hero-actions">
+        {Object.entries(markets).map(([id,[label]]) => <Link className="text-link" key={id} lang={id} href={languages[id]}>{label}</Link>)}
         <Link className="text-link" href="#woven-fabrics">Woven fabric 5#</Link>
         <Link className="text-link" href="#product-applications">Shop by furniture application</Link>
         <Link className="text-link" href="#series-color-cards">Browse series and color cards</Link>

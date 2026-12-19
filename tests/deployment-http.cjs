@@ -27,7 +27,7 @@ async function verify() {
   assert.equal(sitemap.status, 200)
   assert.equal(robots.body.includes('Sitemap: https://' + www + '/sitemap.xml'), !preview)
   const urls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
-  assert.equal(urls.length, preview ? 0 : 41)
+  assert.equal(urls.length, preview ? 0 : 46)
   assert.ok(urls.every(url => new URL(url).hostname === www))
   assert.equal((await read('unknown.invalid'))['x-robots-tag'], 'noindex, nofollow')
   if (preview) {
