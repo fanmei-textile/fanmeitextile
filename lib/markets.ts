@@ -4,6 +4,11 @@ export const markets = {
     'Para comparar dos proveedores, indique el espesor y el tipo de respaldo de la muestra que usa hoy. Si compra para Argentina, Chile, Perú o Colombia, incluya el puerto de destino y los metros por color.',
     'Respaldo de felpa para tapizar sofás', 'Grano marcado para comparar con su muestra', 'Tejido para sofás de 145 cm de ancho',
     'Ver catálogo de PVC (PDF)', 'Solicitar muestras', 'Hola, quisiera cotizar material para tapicería. Modelo y color: … Metros por color: … Puerto de destino: …'],
+  en: ['English', 'Wholesale PVC Sofa Leather for African Importers',
+    'Compare upholstery vinyl and woven sofa fabric for furniture production in Africa. Request swatches and factory FOB pricing by colour and order volume.',
+    'For a furniture workshop or distributor in Nigeria, Ghana, Kenya or South Africa, start with a cutting of the material you already use. Compare the reverse, stretch and grain on a seat corner. Include your destination port and metres per colour when requesting a quote.',
+    'Fleece-backed vinyl for sofa upholstery', 'Pebbled grain for upholstered seats', 'Woven sofa fabric, 145 cm wide',
+    'PVC catalogue (PDF)', 'Request samples', 'Hello, please quote upholstery material. Model and colour: … Metres per colour: … Destination port: …'],
   'pt-BR': ['Português', 'Revestimento sintético de PVC para estofados no atacado',
     'Compare courvin para sofás por espessura, textura e base. Peça amostras e cotação FOB direto da fábrica para importação no Brasil.',
     'Para sua fábrica de estofados ou distribuidora no Brasil, envie uma foto da frente e do verso do material atual. Informe a metragem por cor e o porto de destino. Antes de fechar o lote, confira o toque e a flexibilidade na peça piloto.',
@@ -19,11 +24,11 @@ export const markets = {
     'Pour un atelier de tapisserie ou un grossiste au Sénégal, en Côte d’Ivoire ou au Maghreb, précisez le métrage par coloris et le port de destination. Pour reproduire une référence, envoyez une photo du grain et du dos avec son épaisseur.',
     'Support molletonné pour canapés', 'Grain marqué pour sièges rembourrés', 'Tissu pour canapé de 145 cm de large',
     'Catalogue PVC (PDF)', 'Demander des échantillons', 'Bonjour, je souhaite un devis pour du revêtement de siège. Référence et coloris : … Métrage par coloris : … Port : …'],
-  en: ['English', 'Wholesale PVC Sofa Leather for African Importers',
-    'Compare upholstery vinyl and woven sofa fabric for furniture production in Africa. Request swatches and factory FOB pricing by colour and order volume.',
-    'For a furniture workshop or distributor in Nigeria, Ghana, Kenya or South Africa, start with a cutting of the material you already use. Compare the reverse, stretch and grain on a seat corner. Include your destination port and metres per colour when requesting a quote.',
-    'Fleece-backed vinyl for sofa upholstery', 'Pebbled grain for upholstered seats', 'Woven sofa fabric, 145 cm wide',
-    'PVC catalogue (PDF)', 'Request samples', 'Hello, please quote upholstery material. Model and colour: … Metres per colour: … Destination port: …'],
+  'zh-Hans': ['简体中文', '沙发用 PVC 人造革与机织面料批发',
+    '为家具厂和面料经销商提供沙发革及机织面料。对比皮纹、底布和厚度，按色号申请实物样卡或咨询批量报价。',
+    '需要对照原样选料时，请提供面料正反面照片、厚度和使用部位。询价时请注明每个颜色的预计米数及收货地点，出口订单请注明目的港。批量采购前，建议用实物样确认颜色、手感和包覆效果。',
+    'P62 绒底沙发革', '815 颗粒纹沙发革', '门幅 145 厘米的机织沙发布',
+    '下载 PVC 产品目录（PDF）', '申请样卡', '您好，我想咨询沙发面料。型号和颜色：… 每色米数：… 收货地点或目的港：…'],
 } as const
 
 export const languages = Object.fromEntries(Object.keys(markets).map(code => [code, '/wholesale/' + code]))
