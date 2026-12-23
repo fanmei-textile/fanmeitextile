@@ -1,5 +1,7 @@
 name: Phase 3 verification
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [codex/phase3-lead-conversion-catalog, codex/phase3-netlify-preview]
 permissions:
