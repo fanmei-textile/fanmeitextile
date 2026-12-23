@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/metadata'
 import { QuickInquiry } from '@/components/quick-inquiry'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -7,11 +8,11 @@ import { PageHero } from '@/components/page-hero'
 import { site, whatsappUrl } from '@/lib/site'
 import { getRealProductSeries, realProductSeries } from '@/lib/real-series'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Custom PVC Upholstery Leather Sample Matching',
   description: 'Send a physical sample or front, back and side photos for PVC upholstery leather specification matching, sample development and an FOB factory quote.',
   alternates: { canonical: '/sample-based-customization' },
-}
+})
 
 const comparisonCard = getRealProductSeries('p62')
 

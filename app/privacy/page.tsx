@@ -1,7 +1,8 @@
+import { pageMetadata } from '@/lib/metadata'
 import type { Metadata } from 'next'
 import { site } from '@/lib/site'
 
-export const metadata: Metadata = { title:'Privacy Notice', alternates:{ canonical:'/privacy' } }
+export const metadata: Metadata = pageMetadata({ title: 'Privacy Notice', description: 'How Fanmei Textile handles inquiries, contact information, reference photos and analytics consent.', alternates:{ canonical:'/privacy' } })
 export default function PrivacyPage() {
   return <main id="main-content" className="section container"><div className="section-heading">
     <h1>Privacy Notice</h1>

@@ -67,8 +67,19 @@ export function clientHash(request: Request) {
 }
 
 export function authorizeAdmin(request: Request) {
-  const expected = process.env.INQUIRY_ADMIN_TOKEN
-  const supplied = request.headers.get('authorization')?.replace(/^Bearer /, '') || ''
+  requireBearer(request, process.env.INQUIRY_ADMIN_TOKEN)
+}
+
+export function authorizeSchedule(request: Request) {
+  const secret = process.env.CRON_SECRET
+  if (deployment().target !== 'vercel/production' || secret === process.env.INQUIRY_ADMIN_TOKEN) {
+    throw new InquiryError(401, 'unauthorized', 'Authorization required.')
+  }
+  requireBearer(request, secret)
+}
+
+function requireBearer(request: Request, expected?: string) {
+  const supplied = request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1] || ''
   if (!expected || expected.length < 32 || supplied.length > 256) throw new InquiryError(401, 'unauthorized', 'Authorization required.')
   const digest = (s: string) => createHash('sha256').update(s).digest()
   if (!timingSafeEqual(digest(expected), digest(supplied))) throw new InquiryError(401, 'unauthorized', 'Authorization required.')

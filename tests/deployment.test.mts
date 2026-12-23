@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { canonicalHost, hostPolicy, resolveDeployment } from '../lib/deployment.ts'
-import { checkOrigin, databaseConfigured, notificationRecipient, clientHash } from '../lib/inquiry-server.ts'
+import { authorizeAdmin, authorizeSchedule, checkOrigin, databaseConfigured, notificationRecipient, clientHash } from '../lib/inquiry-server.ts'
 import { createHmac } from 'node:crypto'
 
 const net = { SITE_NAME: 'public-site', FANMEI_ENV: 'production' }
@@ -86,4 +86,20 @@ test('Netlify cannot fall back to a shared local rate limit bucket', () => {
     req.headers.set('x-fanmei-client-proof', createHmac('sha256', 'synthetic').update('netlify-inquiry:' + bucket).digest('hex'))
     assert.equal(clientHash(req), bucket)
   })
+})
+
+test('scheduled delivery is restricted to Vercel production and separate from admin access', () => {
+  const secret = 's'.repeat(40), admin = 'a'.repeat(40)
+  const auth = (authorization: string) => new Request('https://' + canonicalHost, { headers: { authorization } })
+  const vars = { VERCEL_ENV: 'production', CRON_SECRET: secret, INQUIRY_ADMIN_TOKEN: admin }
+  isolated(vars, () => {
+    authorizeSchedule(auth('Bearer ' + secret))
+    authorizeAdmin(auth('Bearer ' + admin))
+    assert.throws(() => authorizeAdmin(auth(admin)))
+    assert.throws(() => authorizeAdmin(auth('Bearer ' + secret)))
+    assert.throws(() => authorizeSchedule(auth('Bearer ' + admin)))
+  })
+  for (const env of [{ ...vars, VERCEL_ENV: 'preview' }, { ...vars, ...prod }, { ...vars, CRON_SECRET: '' }, { ...vars, INQUIRY_ADMIN_TOKEN: secret }]) {
+    isolated(env, () => assert.throws(() => authorizeSchedule(auth('Bearer ' + secret))))
+  }
 })
